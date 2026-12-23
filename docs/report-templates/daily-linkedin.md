@@ -1,31 +1,15 @@
-# Daily LinkedIn report template (Layer 1 — public proof)
+# Daily LinkedIn episode — best standard (Harvard case + top-company story + Anthropic evidence)
 
-Structure: Hook (specific result/problem, first 1–2 lines) → Context/objective
-(EQ-004 Rockwell twin, today's stage) → Method / what changed (delta since
-last report) → Evidence (concrete numbers with units + screenshot/plot proof
-attached; recording on milestones) → Interpretation + honest
-limitation/failure found → Next step → GitHub commit/repo link → one genuine
-question for readers → 3–5 hashtags.
+Methodology: person -> dilemma -> stakes -> tension -> evidence -> lesson -> cliffhanger question.
+Concise, human voice, stand out. Never a bot report.
 
-Rules: one idea per post, short paragraphs, no vague claims, quantify
-everything, grade the outcome/state (verified files/commits/post URL) not
-the claim, state acceptance criteria before results where applicable,
-multiple trials for stochastic/repeatability claims, report failure modes
-plainly, reproducible method + raw data links.
-
----
-[Hook: specific result, e.g. "45 HRC reference specimen, 44.98 HRC readout."]
-
-[Context: Day N of EEE 301/351 EQ-004 Rockwell hardness tester digital twin; today's stage.]
-
-[What changed since last report + method in 2–3 lines.]
-
-Evidence: [loads kgf, depths mm, HRC, error/repeatability] + [proof image attached]
-
-Honest limitation: [what is not yet modelled / what failed.]
-
-Next: [next stage.]
-Code + telemetry: [GitHub commit link]
-
-[One genuine question for readers?]
-#EEE301 #DigitalTwin #MaterialsScience #Engineering
+1. HOOK (1-2 lines): specific result/problem with a number. Protagonist + decision point.
+2. PROTAGONIST + CREDIT: "I'm Precious, a 300-level Computer Engineering student at Obafemi Awolowo University. In EEE 301/351, my lecturer Pipeloluwa Olayiwola — University Lecturer at OAU, PhD in Electronic Materials and Devices, microelectronics/VLSI/nanoelectronics — gave me EQ-004..." (full credit Day 1 + milestones with tag; short credit other days, no daily tag)
+3. STAKES / WORLDVIEW: Nigeria building semiconductor/instrument capability without waiting to own every machine.
+4. TENSION: what broke, limit found, honest failure.
+5. TURNING POINT + METHOD: what changed since yesterday (delta), parallel trials, current best practice checked.
+6. EVIDENCE EXHIBITS: concrete numbers with units, repeatability distribution, proof screenshot/plot attached (recording/carousel on milestones), GitHub commit/repo link, first comment with telemetry link.
+7. LESSON: one takeaway a reader keeps.
+8. UNRESOLVED ENDING: next episode + one genuine question experts can answer.
+9. 3-5 hashtags. Clean language. Synthetic benchmark labelled. No real-MATLAB/reference-data claims.
+10. ENGAGEMENT: reply to genuine comments same run, like helpful comments, flag lecturer comment to Precious immediately, engage 3-5 relevant posts/day max with intelligent comments, weekly poll/document, measure weekly and adapt.
