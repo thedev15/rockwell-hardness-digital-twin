@@ -1,0 +1,99 @@
+# Rockwell Hardness Tester Digital Twin (EQ-004)
+
+EEE 301/351 major project (Obafemi Awolowo University) — digital twin of a
+**Rockwell hardness tester**, individual work package:
+**depth-based hardness cycle** (equipment team EQ-004, Materials
+characterization). Student: Precious Adebayo Akinloye (CSE/2023/016).
+
+## What it models
+
+One Rockwell C-scale test cycle as a state sequence:
+
+1. **Preload** — 10 kgf applied with a diamond cone indenter; datum set.
+2. **Major load** — load raised to 150 kgf total, held (dwell/creep).
+3. **Recovery** — major load removed, back to preload; elastic depth
+   recovers, residual (plastic) depth remains.
+4. **Readout** — hardness from residual depth:
+   `HRC = 100 - residual_depth_mm / 0.002`.
+
+The depth sensor model includes **linear drift + Gaussian noise**, with a
+basic drift correction. Quantitative outputs: hardness reading versus
+reference depth, and cycle repeatability over repeated runs.
+
+## How to run
+
+MATLAB (or GNU Octave — the code is MATLAB-compatible `.m`):
+
+```matlab
+cd src
+run_core        % operator controls are the `opts` struct at the top
+test_rockwell   % numeric checks
+```
+
+Python mirror (identical maths, used for cross-checks and proof plots):
+
+```bash
+python3 python/run_core.py
+```
+
+Outputs land in `results/`: timestamped telemetry CSV
+(`telemetry_core.csv`), cycle plots, hardness-vs-depth plot, and the
+Day 1 proof dashboard.
+
+## Day 1 core result (23 Dec 2026)
+
+- Reference specimen 45 HRC → readout **45.05 HRC** in GNU Octave
+  (error +0.05 HRC) and **44.98 HRC** in the Python mirror, with sensor
+  drift + noise active and corrected.
+- Residual depth 0.1099 mm (Octave run in `results/telemetry_core.csv`).
+- Repeatability preview over 20 cycles: std 0.53 HRC (Octave) /
+  0.36 HRC (Python).
+- Noiseless check: 20/45/60 HRC specimens recovered exactly
+  (`src/test_rockwell.m`).
+
+![Day 1 proof dashboard](results/day1_proof_dashboard.png)
+
+## Assumptions and limitations
+
+- Specimen behaviour is a **clearly labelled synthetic benchmark**: the
+  residual depth is derived from the reference hardness by the standard
+  Rockwell C relation. No real reference-block data is claimed.
+- Elastic recovery (0.040 mm), preload datum depth (0.020 mm) and dwell
+  creep (0.002 mm) are fixed model parameters, not measured values.
+- Load/depth ramps use smoothstep profiles; frame compliance, indenter
+  geometry beyond the C-scale relation, temperature effects and material
+  strain-hardening are not yet modelled.
+- Drift correction currently subtracts the calibrated drift rate;
+  estimating drift from the signal itself is a later stage.
+- Developed/tested with GNU Octave + Python cross-check; the `.m` code is
+  written to run unchanged in MATLAB. No real MATLAB licence was used.
+
+## Report system (automated daily)
+
+Three layers, templates in `docs/report-templates/`:
+1. **Daily LinkedIn report** — hook, context, method/delta, evidence with
+   numbers + proof image, honest limitation, next step, GitHub link,
+   reader question, hashtags.
+2. **Weekly lab notebook** (`docs/reports/week-XX.md`) — quantitative
+   abstract, theory, method/boundaries, acceptance criteria stated before
+   results, results with units/uncertainty, discussion, conclusion,
+   appendix links. Daily metrics auto-filled from telemetry by
+   `python/generate_report.py`.
+3. **Final formal lab report** — title page, theory, architecture,
+   scenarios, sample calculation, validation vs synthetic benchmark,
+   limitations/safety, nomenclature, references, appendices.
+
+Principles: grade the outcome/state not the claim, acceptance criteria
+before results, multiple trials for stochastic claims, failure modes and
+limitations stated plainly, everything quantified, delta since last
+report, reproducible method + raw data links.
+
+## Roadmap (daily stages)
+
+1. ✅ Core cycle model, sensor drift/noise, telemetry, plots, tests
+2. Virtual operator GUI controls and live readouts
+3. Drift estimation/correction from signal; disturbance scenarios
+4. Fault scenarios and fault flags (stuck sensor, overload, slip)
+5. Repeatability statistics over many cycles
+6. Synthetic-benchmark validation sweep (hardness vs reference depth)
+7. Milestone screen recording + final report/package
