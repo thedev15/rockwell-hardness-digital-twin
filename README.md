@@ -26,7 +26,8 @@ MATLAB (or GNU Octave — the code is MATLAB-compatible `.m`):
 
 ```matlab
 cd src
-run_core        % operator controls are the `opts` struct at the top
+run_core        % scripted cycle; opts struct at the top
+operator_gui    % virtual operator panel: controls + live readouts
 test_rockwell   % numeric checks
 ```
 
@@ -91,7 +92,7 @@ report, reproducible method + raw data links.
 ## Roadmap (daily stages)
 
 1. ✅ Core cycle model, sensor drift/noise, telemetry, plots, tests
-2. Virtual operator GUI controls and live readouts
+2. ✅ Virtual operator GUI controls and live readouts (Day 2, 24 Dec 2026: `src/operator_gui.m`, equipment schematic, HRC withheld until readout hold, 200 parallel trials mean 45.05 / std 0.42 HRC, proof `results/day2_operator_proof.png` + `results/day2_operator_cycle.gif`)
 3. Drift estimation/correction from signal; disturbance scenarios
 4. Fault scenarios and fault flags (stuck sensor, overload, slip)
 5. Repeatability statistics over many cycles

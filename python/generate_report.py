@@ -8,6 +8,7 @@ the LinkedIn post, so the report numbers always come from real run data.
 """
 import csv
 import datetime
+import json
 import pathlib
 import statistics
 
@@ -20,6 +21,16 @@ datum = statistics.mean(c for ti, c in zip(t, corr) if 3 <= ti < 4)
 residual = statistics.mean(c for ti, c in zip(t, corr) if ti >= 16) - datum
 hrc = 100 - residual / 0.002
 today = datetime.date.today().isoformat()
+
+# Stage metrics (Day 2+): newest results/day*_metrics.json, if any, so the
+# daily table carries the stage's own measured numbers, not only core telemetry.
+stage_rows = ""
+metrics_files = sorted((ROOT / "results").glob("day*_metrics.json"))
+if metrics_files:
+    m = json.loads(metrics_files[-1].read_text())
+    stage_rows = "\n".join(
+        f"| Stage metric: {k} | {v} |" for k, v in m.items()
+        if isinstance(v, (int, float)))
 
 report = f"""# Daily report — {today} (EQ-004 Rockwell digital twin)
 
@@ -34,6 +45,7 @@ report = f"""# Daily report — {today} (EQ-004 Rockwell digital twin)
 | Hardness readout | {hrc:.2f} HRC |
 | Reference specimen | 45 HRC (synthetic benchmark) |
 | Readout error | {hrc - 45:+.2f} HRC |
+{stage_rows}
 
 ## What changed today
 <!-- filled by the daily automation: stage built, delta since last report -->

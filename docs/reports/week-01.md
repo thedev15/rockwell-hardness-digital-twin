@@ -68,3 +68,30 @@ Next: operator GUI, drift estimation, disturbance/fault scenarios.
 - Code: `src/rockwell_cycle.m`, `src/run_core.m`, `src/test_rockwell.m`
 - Telemetry: `results/telemetry_core.csv`
 - Commits/LinkedIn proof: index added as daily automation runs.
+
+## Day 2 update (24 Dec 2026) — operator GUI + live readouts
+Limit found: Day 1 was script-only (no operator controls, no visible
+equipment behaviour) and repeatability rested on 20 serial trials.
+Change: `src/operator_gui.m` (MATLAB/Octave uicontrol panel: specimen
+HRC, preload, major load, drift, noise, seed; RUN CYCLE; animated
+equipment schematic — frame, load train, diamond cone, specimen, anvil,
+indenter travel ×70 labelled) driven by `src/operator_readout.m`, which
+withholds HRC/residual until the readout hold, per ASTM E18 / ISO 6508
+procedure (readout only after return to preload). Proof rendered headless
+by `python/operator_dashboard.py` from the same telemetry maths (not a
+MATLAB screenshot): `results/day2_operator_proof.png`,
+`results/day2_operator_cycle.gif`.
+Measured improvement: operator visibility 0 → 6 live readouts + equipment
+visual; repeatability 20 serial → 200 parallel trials (10×, 0.33 s,
+4 workers), distribution mean 45.05 HRC, std 0.42 HRC, range
+44.14–45.99 HRC (`results/operator_trials.csv`). Final readout 44.98 HRC
+(error −0.02 HRC vs 45 synthetic reference), residual 0.1100 mm.
+Python operator cross-check PASS (6 states in order, no premature HRC).
+Failure mode to watch: an operator panel that shows a hardness number
+early teaches the wrong discipline — withheld by design and tested.
+Entrepreneurial: who would pay — a teaching/QC lab short on working
+testers; smallest pilot — one class practising twin-first before machine
+time; proof needed — repeatability distribution (now have it) plus
+validation against a real reference block (not yet, synthetic only);
+channel — daily LinkedIn episodes + open repo.
+Next: drift estimation from preload-hold signal (Day 3).

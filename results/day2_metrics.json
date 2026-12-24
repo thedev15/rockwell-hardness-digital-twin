@@ -1,0 +1,18 @@
+{
+  "final_hrc": 44.9771,
+  "final_error": -0.0229,
+  "residual_mm": 0.110046,
+  "datum_mm": 0.019972,
+  "trials_n": 200,
+  "trials_mean": 45.0536,
+  "trials_std": 0.4237,
+  "trials_min": 44.1445,
+  "trials_max": 45.99,
+  "serial_20_s": 0.033,
+  "parallel_200_s": 0.325,
+  "serial_mean": 44.9069,
+  "proof": "/home/hatch/workspace/eee-301-351/rockwell-digital-twin/results/day2_operator_proof.png",
+  "gif": "/home/hatch/workspace/eee-301-351/rockwell-digital-twin/results/day2_operator_cycle.gif",
+  "gif_bytes": 197496,
+  "proof_bytes": 177249
+}
