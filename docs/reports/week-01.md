@@ -86,7 +86,8 @@ visual; repeatability 20 serial → 200 parallel trials (10×, 0.33 s,
 4 workers), distribution mean 45.05 HRC, std 0.42 HRC, range
 44.14–45.99 HRC (`results/operator_trials.csv`). Final readout 44.98 HRC
 (error −0.02 HRC vs 45 synthetic reference), residual 0.1100 mm.
-Python operator cross-check PASS (6 states in order, no premature HRC).
+Python operator cross-check PASS and GNU Octave 8.4 `test_rockwell.m` +
+`test_operator.m` ALL TESTS PASSED (Octave final readout 45.05 HRC).
 Failure mode to watch: an operator panel that shows a hardness number
 early teaches the wrong discipline — withheld by design and tested.
 Entrepreneurial: who would pay — a teaching/QC lab short on working
