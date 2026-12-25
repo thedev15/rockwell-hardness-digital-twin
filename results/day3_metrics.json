@@ -1,0 +1,15 @@
+{
+  "trials_per_scenario": 2000,
+  "scenarios": 7,
+  "elapsed_s": 0.71,
+  "nominal_full_hrc_rmse": 0.11526152789797783,
+  "nominal_calibrated_hrc_rmse": 0.04043679816714858,
+  "nominal_preload_hrc_rmse": 0.5754581899636624,
+  "unknown_full_hrc_rmse": 0.11161023544553515,
+  "unknown_calibrated_hrc_rmse": 0.626944122518357,
+  "unknown_none_hrc_rmse": 0.6843787454872432,
+  "unknown_full_drift_rmse": 1.6187017915581974e-05,
+  "elastic_mismatch_full_hrc_rmse": 0.11125384533994077,
+  "step_full_hrc_rmse": 0.4824490374315385,
+  "step_full_hrc_bias": -0.4682056312267377
+}

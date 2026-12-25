@@ -96,3 +96,36 @@ time; proof needed — repeatability distribution (now have it) plus
 validation against a real reference block (not yet, synthetic only);
 channel — daily LinkedIn episodes + open repo.
 Next: drift estimation from preload-hold signal (Day 3).
+
+## Day 3 update (25 Dec 2026) — drift estimation + disturbance scenarios
+Limit found: Day 1/2 correction subtracted the known drift rate; a real
+sensor's drift is unknown, and 1 µm depth error = 0.5 HRC (ASTM E18 /
+ISO 6508 depth-accuracy target is 0.5 Rockwell units). Change:
+`src/estimate_drift.m` joint least-squares over the full 18 s cycle
+(residual, elastic recovery, creep, drift, offset estimated together;
+`correction_mode='estimated'` now default in `rockwell_cycle.m`, plus
+disturbance opts: quadratic thermal drift, vibration, step slip, true
+elastic/creep mismatch). Acceptance criteria stated before results in
+`docs/reports/day-2026-12-25.md` and `src/test_drift.m`.
+Results (2,000 vectorised trials/scenario, 7 scenarios, 5 methods,
+0.71 s; `results/drift_trials.csv`): unknown drift
+U(−1×10⁻⁴, 2×10⁻⁴) mm/s — full-joint HRC RMSE 0.112 vs calibrated
+0.627 vs uncorrected 0.684 (5.6× better than Day 1/2 method); drift
+recovered RMSE 1.62×10⁻⁵ mm/s. Nominal drift: calibrated 0.040 still
+beats full-joint 0.115 when the rate truly is known — estimation buys
+robustness, not free accuracy. Naive preload-hold slope: RMSE 0.575,
+worse than calibrated (slope noise ~8×10⁻⁵ mm/s > drift itself).
+Failures kept: first joint fit fixed elastic/creep and a +30% elastic
+mismatch biased HRC by −11.4; estimating them jointly fixed it
+(mismatch RMSE now 0.111) at nominal cost 0.039 → 0.115. Step slip
+1 µm: bias −0.468 HRC, fit RMS only ~1.2× noise σ — weak detector,
+Day 4 needs residual-pattern fault flags. Octave 8.4 test_rockwell +
+test_operator + test_drift ALL PASSED; proof
+`results/day3_drift_proof.png`.
+Entrepreneurial: who would pay — a QC/teaching lab whose tester drifts
+between calibrations; outcome — trustworthy readings plus evidence of
+when they stop being trustworthy; smallest pilot — flagged-drift cycles
+checked against a reference block; proof needed — that correlation on
+real hardware (synthetic only so far); channel — daily LinkedIn
+episodes + open repo.
+Next: fault scenarios + fault flags (Day 4).

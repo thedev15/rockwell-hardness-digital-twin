@@ -17,7 +17,8 @@ One Rockwell C-scale test cycle as a state sequence:
    `HRC = 100 - residual_depth_mm / 0.002`.
 
 The depth sensor model includes **linear drift + Gaussian noise**, with a
-basic drift correction. Quantitative outputs: hardness reading versus
+joint least-squares drift estimation
+(Day 3; calibrated-rate correction kept for comparison). Quantitative outputs: hardness reading versus
 reference depth, and cycle repeatability over repeated runs.
 
 ## How to run
@@ -64,8 +65,10 @@ Day 1 proof dashboard.
 - Load/depth ramps use smoothstep profiles; frame compliance, indenter
   geometry beyond the C-scale relation, temperature effects and material
   strain-hardening are not yet modelled.
-- Drift correction currently subtracts the calibrated drift rate;
-  estimating drift from the signal itself is a later stage.
+- Drift is estimated from the signal by joint least squares (Day 3);
+  if the drift rate were known exactly, calibrated correction would
+  still be slightly more accurate (RMSE 0.040 vs 0.115 HRC nominal).
+  A 1 µm step slip is only partly detected (bias −0.47 HRC).
 - Developed/tested with GNU Octave + Python cross-check; the `.m` code is
   written to run unchanged in MATLAB. No real MATLAB licence was used.
 
@@ -93,7 +96,7 @@ report, reproducible method + raw data links.
 
 1. ✅ Core cycle model, sensor drift/noise, telemetry, plots, tests
 2. ✅ Virtual operator GUI controls and live readouts (Day 2, 24 Dec 2026: `src/operator_gui.m`, equipment schematic, HRC withheld until readout hold, 200 parallel trials mean 45.05 / std 0.42 HRC, proof `results/day2_operator_proof.png` + `results/day2_operator_cycle.gif`)
-3. Drift estimation/correction from signal; disturbance scenarios
+3. ✅ Drift estimation from signal + disturbance scenarios (Day 3, 25 Dec 2026: `src/estimate_drift.m` joint least-squares, unknown-drift HRC RMSE 0.112 vs 0.627 calibrated, 2,000 trials × 7 scenarios, proof `results/day3_drift_proof.png`)
 4. Fault scenarios and fault flags (stuck sensor, overload, slip)
 5. Repeatability statistics over many cycles
 6. Synthetic-benchmark validation sweep (hardness vs reference depth)

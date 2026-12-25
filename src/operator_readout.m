@@ -33,6 +33,11 @@ function r = operator_readout(out, k)
         if isempty(idx)
             r.residual_depth_mm = NaN;
             r.hrc = NaN;
+        elseif k == numel(out.t)
+            % Final readout = cycle result (Day 3: joint drift estimate),
+            % not the running corrected-mean approximation.
+            r.residual_depth_mm = out.residual_depth_mm;
+            r.hrc = out.hrc;
         else
             r.residual_depth_mm = mean(out.depth_corr_mm(idx)) - out.datum_mm;
             r.hrc = 100 - r.residual_depth_mm / 0.002;

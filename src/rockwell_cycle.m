@@ -17,10 +17,24 @@ function out = rockwell_cycle(opts)
 %     noise_mm       depth-sensor noise std. deviation       (default 3e-4)
 %     seed           RNG seed for repeatable noise           (default 42)
 %     dt             sample interval, s                      (default 0.05)
+%     correction_mode 'estimated' (default, Day 3: joint least-squares
+%                    drift estimation from the signal, estimate_drift.m),
+%                    'calibrated' (Day 1/2: subtract the believed rate
+%                    calibrated_drift_mm_per_s, default 2e-5),
+%                    'preload' (naive preload-hold slope), 'none'
+%   Disturbance opts (Day 3 scenario suite, all default 0 / nominal):
+%     drift_quad_mm_per_s2 quadratic (thermal) drift term
+%     vibration_mm / vibration_hz  sinusoidal depth disturbance
+%     step_mm / step_time_s        sudden sensor offset (slip) at a time
+%     elastic_mm / creep_mm        true specimen elastic recovery / creep
+%                                  (estimator still assumes 0.040 / 0.002)
 
     if nargin < 1, opts = struct(); end
     o = struct('material_hrc',45,'preload_kgf',10,'major_kgf',150, ...
-               'drift_mm_per_s',2e-5,'noise_mm',3e-4,'seed',42,'dt',0.05);
+               'drift_mm_per_s',2e-5,'noise_mm',3e-4,'seed',42,'dt',0.05, ...
+               'correction_mode','estimated','calibrated_drift_mm_per_s',2e-5,'drift_quad_mm_per_s2',0, ...
+               'vibration_mm',0,'vibration_hz',2,'step_mm',0, ...
+               'step_time_s',10,'elastic_mm',0.040,'creep_mm',0.002);
     f = fieldnames(opts);
     for i = 1:numel(f), o.(f{i}) = opts.(f{i}); end
 
@@ -29,8 +43,8 @@ function out = rockwell_cycle(opts)
     % Residual depth implied by the specimen hardness (mm, below datum).
     h_residual_ref = (100 - o.material_hrc) * 0.002;
     h_preload = 0.020;          % absolute depth under preload (datum depth)
-    h_elastic = 0.040;          % elastic depth recovered on unloading
-    h_creep   = 0.002;          % extra depth during major-load dwell
+    h_elastic = o.elastic_mm;   % elastic depth recovered on unloading
+    h_creep   = o.creep_mm;     % extra depth during major-load dwell
 
     % Phase timetable [start_s, end_s, state_id]
     % 1 preload ramp, 2 preload hold (datum), 3 major-load ramp,
@@ -67,20 +81,50 @@ function out = rockwell_cycle(opts)
         end
     end
 
-    % Depth sensor: linear drift + Gaussian noise; basic correction.
-    drift = o.drift_mm_per_s * t;
-    depth_meas = depth_true + drift + o.noise_mm * randn(n,1);
-    depth_corr = depth_meas - drift;   % calibrated drift estimate removed
+    % Depth sensor: drift (linear + optional quadratic thermal term),
+    % vibration, step offset, Gaussian noise.
+    drift = o.drift_mm_per_s * t + o.drift_quad_mm_per_s2 * t.^2;
+    disturbance = o.vibration_mm * sin(2*pi*o.vibration_hz*t) + ...
+                  o.step_mm * double(t >= o.step_time_s);
+    depth_meas = depth_true + drift + disturbance + ...
+                 o.noise_mm * randn(n,1);
 
-    % Datum = mean corrected depth over the last second of preload hold.
-    datum = mean(depth_corr(t>=3 & t<4));
-    % Residual = mean corrected depth over readout hold, minus datum.
-    h_residual = mean(depth_corr(t>=16)) - datum;
+    % Drift correction. 'estimated' (Day 3) recovers drift + residual
+    % jointly from the signal; 'calibrated' is the Day 1/2 method that
+    % assumes the drift rate is already known exactly.
+    drift_est = NaN; fit_rms = NaN;
+    switch o.correction_mode
+        case 'estimated'
+            est = estimate_drift(t, depth_meas, 'full');
+            drift_est = est.drift_mm_per_s;  fit_rms = est.resid_rms_mm;
+            depth_corr = depth_meas - drift_est * t;
+            datum = mean(depth_corr(t>=3 & t<4));
+            h_residual = est.residual_depth_mm;
+        case 'preload'
+            est = estimate_drift(t, depth_meas, 'preload');
+            drift_est = est.drift_mm_per_s;
+            depth_corr = depth_meas - drift_est * t;
+            datum = mean(depth_corr(t>=3 & t<4));
+            h_residual = est.residual_depth_mm;
+        case 'calibrated'
+            drift_est = o.calibrated_drift_mm_per_s; % believed rate
+            depth_corr = depth_meas - drift_est * t;
+            datum = mean(depth_corr(t>=3 & t<4));
+            h_residual = mean(depth_corr(t>=16)) - datum;
+        case 'none'
+            depth_corr = depth_meas;
+            datum = mean(depth_corr(t>=3 & t<4));
+            h_residual = mean(depth_corr(t>=16)) - datum;
+        otherwise
+            error('rockwell_cycle:badMode', ...
+                  'unknown correction_mode %s', o.correction_mode);
+    end
     hrc = 100 - h_residual / 0.002;
 
     out = struct('t',t,'load_kgf',load,'state',state, ...
         'depth_true_mm',depth_true,'depth_meas_mm',depth_meas, ...
         'depth_corr_mm',depth_corr,'datum_mm',datum, ...
+        'drift_est_mm_per_s',drift_est,'fit_resid_rms_mm',fit_rms, ...
         'residual_depth_mm',h_residual,'residual_ref_mm',h_residual_ref, ...
         'hrc',hrc,'opts',o);
 end
