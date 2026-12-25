@@ -20,4 +20,6 @@ Code, trials and reports are open: https://github.com/thedev15/rockwell-hardness
 
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
-First comment: Day 3 commit + 14,000-trial data: results/drift_trials.csv · daily report: docs/reports/day-2026-12-25.md
+First comment: Day 3 commit https://github.com/thedev15/rockwell-hardness-digital-twin/commit/aa876cd956bb336b7b58ac599984dd9cb2b5fc00 · 14,000-trial data: results/drift_trials.csv · daily report: docs/reports/day-2026-12-25.md
+
+Posted: https://www.linkedin.com/feed/update/urn:li:activity:7542305803056279552/
