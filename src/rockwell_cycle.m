@@ -28,17 +28,42 @@ function out = rockwell_cycle(opts)
 %     step_mm / step_time_s        sudden sensor offset (slip) at a time
 %     elastic_mm / creep_mm        true specimen elastic recovery / creep
 %                                  (estimator still assumes 0.040 / 0.002)
+%   Fault opts (Day 4 fault scenarios, default 'none'):
+%     fault_type  'none' | 'stuck' | 'overload' | 'slip'
+%     fault_time_s  stuck freeze time / slip time   (default 6 / 10)
+%     fault_size    slip step mm (default 0.001) or overload extra
+%                   kgf above nominal major (default 15, i.e. 165 kgf)
+%   Every cycle is screened by detect_faults.m: out.faults holds the
+%   flags and out.valid is false when a fault is flagged -- a flagged
+%   reading must be withheld, not trusted. Overload deepens the true
+%   residual depth by sqrt(load ratio) (cone area ~ depth^2, labelled
+%   synthetic); a stuck sensor freezes depth_meas exactly.
 
     if nargin < 1, opts = struct(); end
     o = struct('material_hrc',45,'preload_kgf',10,'major_kgf',150, ...
                'drift_mm_per_s',2e-5,'noise_mm',3e-4,'seed',42,'dt',0.05, ...
                'correction_mode','estimated','calibrated_drift_mm_per_s',2e-5,'drift_quad_mm_per_s2',0, ...
                'vibration_mm',0,'vibration_hz',2,'step_mm',0, ...
-               'step_time_s',10,'elastic_mm',0.040,'creep_mm',0.002);
+               'step_time_s',10,'elastic_mm',0.040,'creep_mm',0.002, ...
+               'fault_type','none','fault_time_s',NaN,'fault_size',NaN);
     f = fieldnames(opts);
     for i = 1:numel(f), o.(f{i}) = opts.(f{i}); end
 
     seed_rng(o.seed);
+
+    % Day 4 fault injection setup.
+    if strcmp(o.fault_type,'overload')
+        if isnan(o.fault_size), o.fault_size = 15; end
+        o.major_kgf = 150 + o.fault_size;
+    elseif strcmp(o.fault_type,'slip')
+        if isnan(o.fault_time_s), o.fault_time_s = 10; end
+        if isnan(o.fault_size), o.fault_size = 0.001; end
+    elseif strcmp(o.fault_type,'stuck')
+        if isnan(o.fault_time_s), o.fault_time_s = 6; end
+    elseif ~strcmp(o.fault_type,'none')
+        error('rockwell_cycle:badFault','unknown fault_type %s', ...
+              o.fault_type);
+    end
 
     % Residual depth implied by the specimen hardness (mm, below datum).
     h_residual_ref = (100 - o.material_hrc) * 0.002;
@@ -54,7 +79,11 @@ function out = rockwell_cycle(opts)
     n = numel(t);
     load = zeros(n,1); depth_true = zeros(n,1); state = zeros(n,1);
 
-    h_max = h_preload + h_residual_ref + h_elastic;
+    h_residual_true = h_residual_ref;
+    if strcmp(o.fault_type,'overload')
+        h_residual_true = h_residual_ref * sqrt(o.major_kgf/150);
+    end
+    h_max = h_preload + h_residual_true + h_elastic;
     for k = 1:n
         tk = t(k);
         if tk < 2        % preload ramp, smooth approach
@@ -77,7 +106,7 @@ function out = rockwell_cycle(opts)
             depth_true(k) = (h_max+h_creep) - (h_elastic+h_creep)*s; state(k) = 5;
         else             % readout hold under preload
             load(k) = o.preload_kgf;
-            depth_true(k) = h_preload + h_residual_ref; state(k) = 6;
+            depth_true(k) = h_preload + h_residual_true; state(k) = 6;
         end
     end
 
@@ -88,6 +117,12 @@ function out = rockwell_cycle(opts)
                   o.step_mm * double(t >= o.step_time_s);
     depth_meas = depth_true + drift + disturbance + ...
                  o.noise_mm * randn(n,1);
+    if strcmp(o.fault_type,'slip')
+        depth_meas = depth_meas + o.fault_size * double(t >= o.fault_time_s);
+    elseif strcmp(o.fault_type,'stuck')
+        k0 = find(t >= o.fault_time_s, 1);
+        depth_meas(k0:end) = depth_meas(k0);  % frozen ADC value, exact
+    end
 
     % Drift correction. 'estimated' (Day 3) recovers drift + residual
     % jointly from the signal; 'calibrated' is the Day 1/2 method that
@@ -121,11 +156,15 @@ function out = rockwell_cycle(opts)
     end
     hrc = 100 - h_residual / 0.002;
 
+    % Day 4: screen every cycle; flagged readings are invalid.
+    faults = detect_faults(t, load, depth_meas);
+
     out = struct('t',t,'load_kgf',load,'state',state, ...
         'depth_true_mm',depth_true,'depth_meas_mm',depth_meas, ...
         'depth_corr_mm',depth_corr,'datum_mm',datum, ...
         'drift_est_mm_per_s',drift_est,'fit_resid_rms_mm',fit_rms, ...
         'residual_depth_mm',h_residual,'residual_ref_mm',h_residual_ref, ...
+        'faults',faults,'valid',faults.valid, ...
         'hrc',hrc,'opts',o);
 end
 

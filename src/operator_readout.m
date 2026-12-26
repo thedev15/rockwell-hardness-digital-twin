@@ -26,8 +26,17 @@ function r = operator_readout(out, k)
     r.depth_corr_mm  = out.depth_corr_mm(k);
     r.datum_mm       = out.datum_mm;
     r.is_readout     = (out.state(k) == 6);
+    % Day 4 fault flags: a flagged cycle withholds its hardness number.
+    if isfield(out,'valid')
+        r.valid = out.valid;  r.fault_codes = out.faults.codes;
+    else
+        r.valid = true;       r.fault_codes = {'OK'};
+    end
 
-    if r.is_readout
+    if r.is_readout && ~r.valid
+        r.residual_depth_mm = NaN;   % withheld: see r.fault_codes
+        r.hrc = NaN;
+    elseif r.is_readout
         % Running residual estimate over the readout samples seen so far.
         idx = find(out.state == 6 & out.t >= 16 & out.t <= out.t(k));
         if isempty(idx)

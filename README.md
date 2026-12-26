@@ -65,6 +65,12 @@ Day 1 proof dashboard.
 - Load/depth ramps use smoothstep profiles; frame compliance, indenter
   geometry beyond the C-scale relation, temperature effects and material
   strain-hardening are not yet modelled.
+- Every cycle is screened for faults (Day 4): overload vs ±1% force
+  tolerance, stuck sensor, slip by residual-pattern matched filter.
+  Flagged cycles are invalid and the reading withheld. Weak corners:
+  0.5 µm slip detection 74%, 1 µm slip during recovery 71%, nominal
+  false-invalid 1.15%. Overload depth scaling and stuck-ADC models
+  are synthetic.
 - Drift is estimated from the signal by joint least squares (Day 3);
   if the drift rate were known exactly, calibrated correction would
   still be slightly more accurate (RMSE 0.040 vs 0.115 HRC nominal).
@@ -97,7 +103,7 @@ report, reproducible method + raw data links.
 1. ✅ Core cycle model, sensor drift/noise, telemetry, plots, tests
 2. ✅ Virtual operator GUI controls and live readouts (Day 2, 24 Dec 2026: `src/operator_gui.m`, equipment schematic, HRC withheld until readout hold, 200 parallel trials mean 45.05 / std 0.42 HRC, proof `results/day2_operator_proof.png` + `results/day2_operator_cycle.gif`)
 3. ✅ Drift estimation from signal + disturbance scenarios (Day 3, 25 Dec 2026: `src/estimate_drift.m` joint least-squares, unknown-drift HRC RMSE 0.112 vs 0.627 calibrated, 2,000 trials × 7 scenarios, proof `results/day3_drift_proof.png`)
-4. Fault scenarios and fault flags (stuck sensor, overload, slip)
+4. ✅ Fault scenarios and fault flags (Day 4, 26 Dec 2026: `src/detect_faults.m` overload/stuck/slip flags + disturbance warning, slip 1 µm detection 100% over 2,000 trials, nominal false-invalid 1.15%, proof `results/day4_fault_proof.png`)
 5. Repeatability statistics over many cycles
 6. Synthetic-benchmark validation sweep (hardness vs reference depth)
 7. Milestone screen recording + final report/package

@@ -1,0 +1,17 @@
+{
+  "trials_per_scenario": 2000,
+  "scenarios": 9,
+  "monte_carlo_elapsed_s": 1.72,
+  "nominal_false_invalid_rate": 0.0115,
+  "slip_0.5um_detection_rate": 0.743,
+  "slip_1um_detection_rate": 1.0,
+  "slip_2um_detection_rate": 1.0,
+  "slip_1um_14s_detection_rate": 0.7095,
+  "stuck_detection_rate": 1.0,
+  "overload_detection_rate": 1.0,
+  "vibration_false_invalid_rate": 0.0,
+  "thermal_false_invalid_rate": 0.0255,
+  "stuck_hrc_err_mean_unflagged": 49.81,
+  "overload_hrc_err_mean_unflagged": -2.685,
+  "slip_1um_hrc_err_mean_unflagged": -0.471
+}

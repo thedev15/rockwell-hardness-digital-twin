@@ -129,3 +129,37 @@ checked against a reference block; proof needed — that correlation on
 real hardware (synthetic only so far); channel — daily LinkedIn
 episodes + open repo.
 Next: fault scenarios + fault flags (Day 4).
+
+## Day 4 update (26 Dec 2026) — fault scenarios + fault flags
+Limit found: the twin always returned a number, even for a faulty
+cycle; Day 3's 1 µm slip biased HRC by −0.47 with fit RMS only
+~1.2× noise σ (size cannot flag it), and stuck/overload were
+untested. Change: `src/detect_faults.m` screens every cycle —
+OVERLOAD (load vs ±1% direct-verification force tolerance), STUCK
+(identical depth ≥ 0.5 s), SLIP (step matched filter on the Day 3
+joint-fit residual, z > 4 plus χ² margin 10 over quadratic-thermal
+and 0.5–5 Hz vibration alternatives so disturbances are not
+mislabelled), DISTURBANCE warning (valid, noisier). Noise σ from
+preload-hold MAD of diffs. Flagged ⇒ invalid, reading withheld.
+Fault injection in `rockwell_cycle.m` (`fault_type/time/size`;
+overload residual ∝ √(load ratio), labelled synthetic).
+Acceptance criteria stated before results in
+`docs/reports/day-2026-12-26.md` and `src/test_faults.m`.
+Results (2,000 trials/scenario, 9 scenarios, 1.72 s vectorised;
+`results/fault_trials.csv`): slip 1 µm @10 s detection 100% (size
+RMSE 0.10 µm, time exact), slip 2 µm 100%, stuck @6 s 100%,
+overload 165 kgf 100%; unflagged mean errors would have been
+−0.47 / +49.81 / −2.69 HRC respectively. Nominal false-invalid
+1.15%; vibration false-invalid 0% (warning 100%); thermal
+false-invalid 2.55%. Weak corners kept: 0.5 µm slip 74.3%, 1 µm
+slip @14 s (recovery) 71.0% — step shape collinear with recovery
+model there. Proof `results/day4_fault_proof.png`.
+Entrepreneurial: who would pay — a small QC/teaching lab that must
+know which readings to throw away before they reach a customer;
+outcome — a gatekeeper flag on every cycle; smallest pilot —
+flagged vs unflagged cycles checked on a reference block (flagged
+should fail, unflagged pass); proof needed — that correlation on
+real hardware (synthetic only so far); channel — daily LinkedIn
+episodes + open repo; productisable — flagging/audit layer.
+Next: repeatability statistics over many cycles (Day 5), including
+how flag rejection changes the reported distribution.

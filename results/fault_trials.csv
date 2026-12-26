@@ -1,0 +1,10 @@
+scenario,correct_flag_rate,disturbance_warn_rate,expected_flag,hrc_err_mean_unflagged,hrc_err_rmse_unflagged,invalid_rate,slip_size_err_um_rmse,slip_time_err_s_rmse,trials
+nominal,0.9885,0.004,none(valid),0.001,0.11,0.0115,,,2000
+slip_0.5um_10s,0.743,0.0105,slip,-0.239,0.265,0.743,0.172,0.288,2000
+slip_1um_10s,1.0,0.0235,slip,-0.471,0.484,1.0,0.101,0.0,2000
+slip_2um_10s,1.0,0.17,slip,-0.939,0.946,1.0,0.099,0.0,2000
+slip_1um_14s,0.7095,0.009,slip,-0.573,0.584,0.7095,0.189,0.276,2000
+stuck_6s,1.0,1.0,stuck,49.81,49.81,1.0,,,2000
+overload_165kgf,1.0,0.005,overload,-2.685,2.688,1.0,,,2000
+vibration_1um,1.0,1.0,none(valid),0.003,0.136,0.0,,,2000
+thermal_quad,0.9745,0.1875,none(valid),-0.257,0.282,0.0255,,,2000
