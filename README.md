@@ -71,6 +71,12 @@ Day 1 proof dashboard.
   0.5 µm slip detection 74%, 1 µm slip during recovery 71%, nominal
   false-invalid 1.15%. Overload depth scaling and stuck-ADC models
   are synthetic.
+- Repeatability (Day 5) is graded ISO 6508-style on synthetic blocks:
+  5-group range + bias pass 100% at 25/45/62 HRC, but bias ≈ 0 is
+  partly by construction (estimator matches generator, std set by
+  assumed 0.3 µm noise) — statistics validated, not physical accuracy.
+  Group range grows with group size (0.26/0.42/0.57 HRC at n=5/20/100);
+  ranges are only comparable at equal n.
 - Drift is estimated from the signal by joint least squares (Day 3);
   if the drift rate were known exactly, calibrated correction would
   still be slightly more accurate (RMSE 0.040 vs 0.115 HRC nominal).
@@ -104,6 +110,6 @@ report, reproducible method + raw data links.
 2. ✅ Virtual operator GUI controls and live readouts (Day 2, 24 Dec 2026: `src/operator_gui.m`, equipment schematic, HRC withheld until readout hold, 200 parallel trials mean 45.05 / std 0.42 HRC, proof `results/day2_operator_proof.png` + `results/day2_operator_cycle.gif`)
 3. ✅ Drift estimation from signal + disturbance scenarios (Day 3, 25 Dec 2026: `src/estimate_drift.m` joint least-squares, unknown-drift HRC RMSE 0.112 vs 0.627 calibrated, 2,000 trials × 7 scenarios, proof `results/day3_drift_proof.png`)
 4. ✅ Fault scenarios and fault flags (Day 4, 26 Dec 2026: `src/detect_faults.m` overload/stuck/slip flags + disturbance warning, slip 1 µm detection 100% over 2,000 trials, nominal false-invalid 1.15%, proof `results/day4_fault_proof.png`)
-5. Repeatability statistics over many cycles
+5. ✅ Repeatability statistics over many cycles (Day 5, 27 Dec 2026: `src/repeatability_stats.m` ISO 6508-style 5-group range + bias, 10,000 cycles/block at 25/45/62 HRC, 45 HRC bias −0.0007 / std 0.113 / mean range 0.262 vs ISO limit 1.1 HRC, contaminated RMSE 6.51 → 0.113 HRC valid-only, proof `results/day5_repeatability_proof.png`)
 6. Synthetic-benchmark validation sweep (hardness vs reference depth)
 7. Milestone screen recording + final report/package

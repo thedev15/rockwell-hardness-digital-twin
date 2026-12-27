@@ -1,0 +1,6 @@
+population,bias_hrc,bias_limit_hrc,group_n,group_pass_rate,groups,mean_hrc,mean_se_hrc,n,range_limit_hrc,range_max_hrc,range_mean_hrc,range_median_hrc,range_p95_hrc,ref_hrc,rmse_hrc,std_hrc,valid_rate
+nominal_25hrc_valid_only,0.001,1.5,5,1.0,1980,25.001,0.0511,9904,1.5,0.6849,0.2674,0.2566,0.4464,25,0.1143,0.1143,0.9904
+nominal_45hrc_valid_only,-0.0007,1.5,5,1.0,1982,44.9993,0.0505,9911,1.1,0.6524,0.2616,0.2529,0.4289,45,0.1129,0.1129,0.9911
+nominal_62hrc_valid_only,0.0007,1.5,5,1.0,1980,62.0007,0.0509,9902,0.8,0.629,0.2669,0.2605,0.4355,62,0.1139,0.1139,0.9902
+contaminated_45hrc_all,0.7312,1.5,5,0.774,2000,45.7312,2.8926,10000,1.0854,53.5172,4.8242,0.3551,49.9854,45,6.5088,6.468,0.8933
+contaminated_45hrc_valid_only,-0.0005,1.5,5,1.0,1786,44.9995,0.0506,8933,1.1,0.6596,0.264,0.2569,0.4294,45,0.1131,0.1131,0.8933

@@ -163,3 +163,44 @@ real hardware (synthetic only so far); channel — daily LinkedIn
 episodes + open repo; productisable — flagging/audit layer.
 Next: repeatability statistics over many cycles (Day 5), including
 how flag rejection changes the reported distribution.
+
+## Day 5 update (27 Dec 2026) — repeatability statistics, ISO style
+Limit found: repeatability rested on a 20-cycle Day 1 preview (std
+0.53 Octave / 0.36 Python — a 20-cycle std estimate is itself ±25%
+noisy, measured today: 5–95% spread 0.083–0.143 HRC around the
+10,000-cycle 0.113), and the twin had never been graded the way a
+real machine is. Best practice: ISO 6508-2 / ASTM E18 indirect
+verification — five indentations per reference block (three HRC
+ranges ~10–30/35–55/60–70), repeatability r = Hmax−Hmin, bias =
+mean − certified; reported ISO HRC limits bias ±1.5 HRC, range ≤
+max(0.02·(100−Hmean), 0.8) HRC. Change: `src/repeatability_stats.m`
+(group range mean/median/p95, bias, std, RMSE, SE of group mean,
+pass rate; no toolbox dependency), `src/test_repeatability.m`,
+`python/repeatability_scenarios.py` (50,000 cycles, ~2 s vectorised).
+Octave debt cleared first: all five test files ALL PASSED, so Day 4
+fault flags are now Octave-executed too.
+Results (10,000 cycles/block, unknown drift per cycle, valid only):
+25 HRC bias +0.001, 45 HRC bias −0.0007 (std 0.113, mean 5-group
+range 0.262, p95 0.429 vs ISO limit 1.1), 62 HRC bias +0.0007;
+group pass rate 100% at all three blocks (~1,980 groups each); SE of
+a 5-reading mean 0.051 HRC. Contaminated population (10% injected
+slip/overload/stuck): reporting everything RMSE 6.51 HRC, group
+pass 77.4%; valid-only RMSE 0.113 HRC (58× better), pass 100%,
+rejecting 10.7% of cycles (all injected faults flagged, 0.83% of
+nominal falsely rejected). Proof `results/day5_repeatability_proof.png`.
+Honest limits: bias ≈ 0 and 100% pass are partly by construction —
+synthetic specimen obeys the exact depth relation, estimator matches
+generator, std is set by assumed σ = 0.3 µm noise; real blocks add
+material/frame/seating effects not modelled. Day 5 validates the
+statistics/reporting discipline, not physical accuracy. Traps
+quantified: mean group range 0.26/0.42/0.57 HRC at n = 5/20/100 on
+identical readings (range without n is meaningless); valid-only
+reporting must count and re-test rejected cycles, not drop them.
+Entrepreneurial: who would pay — a QC/teaching lab that must defend
+readings to customers/auditors; outcome — ISO-style range + bias
+evidence with flagged cycles excluded and explained; smallest pilot
+— one reference block, five indentations, range/bias in limits;
+proof needed — same exercise on real hardware (synthetic only so
+far); channel — daily LinkedIn episodes + open repo; productisable —
+verification-report layer.
+Next: synthetic-benchmark validation sweep across the HRC range (Day 6).
