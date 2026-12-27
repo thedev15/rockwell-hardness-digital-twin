@@ -20,6 +20,6 @@ Code, trials and reports are open: https://github.com/thedev15/rockwell-hardness
 
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
-First comment: Day 5 commit <!-- filled after push --> · 50,000-cycle data: results/repeatability_trials.csv · daily report: docs/reports/day-2026-12-27.md · proof: results/day5_repeatability_proof.png
+First comment: Day 5 commit https://github.com/thedev15/rockwell-hardness-digital-twin/commit/d5ee496e36fb00d5c3ee6b3fdb361abe34f7c29a · 50,000-cycle data: results/repeatability_trials.csv · daily report: docs/reports/day-2026-12-27.md · proof: results/day5_repeatability_proof.png
 
-Posted: <!-- filled after posting -->
+Posted: https://www.linkedin.com/feed/update/urn:li:activity:7543028875153285120/ (proof attached, first comment with commit/data links; lecturer named, not tagged. Note: LinkedIn collapsed blank lines between paragraphs; wording exact.)
