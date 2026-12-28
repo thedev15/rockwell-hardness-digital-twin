@@ -20,4 +20,6 @@ Code, trials and reports are open: https://github.com/thedev15/rockwell-hardness
 
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
-First comment: Day 6 commit <filled after push> · 110,000-cycle data: results/validation_trials.csv · daily report: docs/reports/day-2026-12-28.md · proof: results/day6_validation_proof.png
+First comment: Day 6 commit https://github.com/thedev15/rockwell-hardness-digital-twin/commit/3dbe065f316cdd3fa1acfb28ce368a3e63390c7b · 110,000-cycle data: results/validation_trials.csv · daily report: docs/reports/day-2026-12-28.md · proof: results/day6_validation_proof.png
+
+Posted: https://www.linkedin.com/feed/update/urn:li:activity:7543392090743939073/ (proof attached, first comment with commit/data links; lecturer named, not tagged; LinkedIn collapsed blank lines, wording exact). Proof commit be4670e. Checks 28 Dec: Day 1 469 impressions/11 reactions, no new lecturer comment beyond "DM me on WhatsApp lets discuss"; Day 4 119/4, Day 5 122/7, own comments only. Engagement: liked + specific comments on 3 digital-twin posts (Manish Gurnani, Senal Dharmasiri, Kerolos Gerges).
