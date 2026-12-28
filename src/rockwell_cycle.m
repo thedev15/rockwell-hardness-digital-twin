@@ -31,6 +31,8 @@ function out = rockwell_cycle(opts)
 %   Fault opts (Day 4 fault scenarios, default 'none'):
 %     fault_type  'none' | 'stuck' | 'overload' | 'slip'
 %     fault_time_s  stuck freeze time / slip time   (default 6 / 10)
+%     residual_scale true residual depth scale (Day 6 cone error, def 1)
+%     tail_mm/tail_tau_s viscoelastic recovery tail after unload (def 0)
 %     fault_size    slip step mm (default 0.001) or overload extra
 %                   kgf above nominal major (default 15, i.e. 165 kgf)
 %   Every cycle is screened by detect_faults.m: out.faults holds the
@@ -45,7 +47,8 @@ function out = rockwell_cycle(opts)
                'correction_mode','estimated','calibrated_drift_mm_per_s',2e-5,'drift_quad_mm_per_s2',0, ...
                'vibration_mm',0,'vibration_hz',2,'step_mm',0, ...
                'step_time_s',10,'elastic_mm',0.040,'creep_mm',0.002, ...
-               'fault_type','none','fault_time_s',NaN,'fault_size',NaN);
+               'fault_type','none','fault_time_s',NaN,'fault_size',NaN, ...
+               'residual_scale',1,'tail_mm',0,'tail_tau_s',3);
     f = fieldnames(opts);
     for i = 1:numel(f), o.(f{i}) = opts.(f{i}); end
 
@@ -79,7 +82,7 @@ function out = rockwell_cycle(opts)
     n = numel(t);
     load = zeros(n,1); depth_true = zeros(n,1); state = zeros(n,1);
 
-    h_residual_true = h_residual_ref;
+    h_residual_true = h_residual_ref * o.residual_scale; % Day 6 cone-geometry error
     if strcmp(o.fault_type,'overload')
         h_residual_true = h_residual_ref * sqrt(o.major_kgf/150);
     end
@@ -115,7 +118,8 @@ function out = rockwell_cycle(opts)
     drift = o.drift_mm_per_s * t + o.drift_quad_mm_per_s2 * t.^2;
     disturbance = o.vibration_mm * sin(2*pi*o.vibration_hz*t) + ...
                   o.step_mm * double(t >= o.step_time_s);
-    depth_meas = depth_true + drift + disturbance + ...
+    tail = o.tail_mm * exp(-max(t-13,0)/o.tail_tau_s) .* double(t>=13);
+    depth_meas = depth_true + drift + disturbance + tail + ...
                  o.noise_mm * randn(n,1);
     if strcmp(o.fault_type,'slip')
         depth_meas = depth_meas + o.fault_size * double(t >= o.fault_time_s);

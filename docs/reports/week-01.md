@@ -204,3 +204,49 @@ proof needed — same exercise on real hardware (synthetic only so
 far); channel — daily LinkedIn episodes + open repo; productisable —
 verification-report layer.
 Next: synthetic-benchmark validation sweep across the HRC range (Day 6).
+
+## Day 6 update (28 Dec 2026) — synthetic-benchmark validation sweep
+Limit found: Days 1–5 graded three hardness levels with a matched
+estimator model, so bias ≈ 0 was partly built in and a slope error
+was invisible. Best practice: HRC applicable range 20–70
+(ISO 6508-1/ASTM E18), verification with certified blocks bracketing
+the working range, bias limit ±1.5 HRC; 1 HRC = 0.002 mm residual
+depth, so proportional depth errors grow toward the soft end
+(0.16 mm indent at 20 HRC vs 0.06 mm at 70). Change:
+`python/validation_sweep.py` (110,000 cycles, 11 levels × 5
+scenarios, 1.42 s vectorised), `src/validation_sweep.m`,
+`src/test_validation.m`, new `src/validate_reading.m` (20–70 range
+flags + optional two-point calibration), `residual_scale`/`tail_mm`
+mismatch opts in `rockwell_cycle.m`. Octave unavailable today
+(package mirror, as Day 4): .m files miss_hit lint-clean, Python
+mirror executed, Octave re-run first task Day 7 — no Octave pass
+claimed for Day 6.
+Results: nominal slope 1.00001, intercept −0.0006 HRC, max |bias|
+0.003 HRC, std flat 0.112–0.119 HRC across levels (depth noise /
+fixed 0.002 mm is level-independent). Cone-geometry +1% depth:
+bias −0.794 HRC at 20 → −0.302 at 70, within 0.006 of analytic
+−0.01·(100−ref); 53% of ISO bias budget at the soft end. Sensor
+gain +0.5%: −0.32 → −0.07 HRC. Unmodelled viscoelastic tail
+(4 µm, τ=3 s): −1.49 HRC at every level — the whole bias budget,
+invisible to repeatability because perfectly repeatable. Elastic
+recovery +30%: max |bias| 0.006 HRC (joint fit estimates that
+coefficient — estimator absorbs what it parameterises, blind to
+what it does not). Two-point calibration (25/65 blocks) on the
+cone-error machine: max |bias| 0.794 → 0.007 HRC (>100×); with
+block cert errors +0.3/−0.3 HRC, residual up to 0.38 HRC —
+calibration transfers block error. Out-of-range flag rate 100% at
+10/80 HRC; boundary specimens at exactly 20/70 flag ~50% under
+noise (guard band needed for edge decisions). Proof
+`results/day6_validation_proof.png`.
+Honest limits: mismatch magnitudes are chosen scenarios, not
+measured; nominal bias ≈ 0 still partly by construction. Day 6
+proves error structure, not physical accuracy.
+Entrepreneurial: who would pay — a small QC/teaching lab whose
+readings drift with indenter wear; outcome — sweep + bracketing
+calibration workflow in software before buying hardware; smallest
+pilot — two certified blocks, calibrate, re-sweep; proof needed —
+same on a real tester (synthetic only so far); channel — daily
+LinkedIn episodes + open repo; productisable — calibration/
+validation layer.
+Next: milestone screen recording + final formal lab report package
+(Day 7), Octave re-run first.

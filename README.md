@@ -81,6 +81,13 @@ Day 1 proof dashboard.
   if the drift rate were known exactly, calibrated correction would
   still be slightly more accurate (RMSE 0.040 vs 0.115 HRC nominal).
   A 1 µm step slip is only partly detected (bias −0.47 HRC).
+- Validation sweep (Day 6) is synthetic with chosen mismatch
+  magnitudes (cone +1% depth, sensor gain +0.5%, 4 µm viscoelastic
+  tail): it proves the error structure — parameterised effects are
+  absorbed, proportional errors grow at the soft end, a constant
+  unmodelled offset (−1.49 HRC tail) is invisible to repeatability
+  — not physical accuracy. Calibration transfers certified-block
+  error (up to 0.38 HRC residual for ±0.3 HRC block errors).
 - Developed/tested with GNU Octave + Python cross-check; the `.m` code is
   written to run unchanged in MATLAB. No real MATLAB licence was used.
 
@@ -111,5 +118,5 @@ report, reproducible method + raw data links.
 3. ✅ Drift estimation from signal + disturbance scenarios (Day 3, 25 Dec 2026: `src/estimate_drift.m` joint least-squares, unknown-drift HRC RMSE 0.112 vs 0.627 calibrated, 2,000 trials × 7 scenarios, proof `results/day3_drift_proof.png`)
 4. ✅ Fault scenarios and fault flags (Day 4, 26 Dec 2026: `src/detect_faults.m` overload/stuck/slip flags + disturbance warning, slip 1 µm detection 100% over 2,000 trials, nominal false-invalid 1.15%, proof `results/day4_fault_proof.png`)
 5. ✅ Repeatability statistics over many cycles (Day 5, 27 Dec 2026: `src/repeatability_stats.m` ISO 6508-style 5-group range + bias, 10,000 cycles/block at 25/45/62 HRC, 45 HRC bias −0.0007 / std 0.113 / mean range 0.262 vs ISO limit 1.1 HRC, contaminated RMSE 6.51 → 0.113 HRC valid-only, proof `results/day5_repeatability_proof.png`)
-6. Synthetic-benchmark validation sweep (hardness vs reference depth)
+6. ✅ Synthetic-benchmark validation sweep (Day 6, 28 Dec 2026: `src/validation_sweep.m` + `src/validate_reading.m` range flags/two-point calibration, 110,000 cycles over 20–70 HRC, nominal slope 1.00001, cone +1% bias −0.79 HRC at 20 HRC cut to 0.007 by bracketing-block calibration, proof `results/day6_validation_proof.png`)
 7. Milestone screen recording + final report/package
