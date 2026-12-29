@@ -17,3 +17,5 @@ Code, demo, report and data are open: https://github.com/thedev15/rockwell-hardn
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
 First comment: Day 7 commit + demo/report links (filled after push).
+
+Posted: https://www.linkedin.com/feed/update/urn:li:activity:7543754666988191744/ (video demo attached and processed, lecturer tagged on milestone, first comment with commit 0bdc278/report links). Checks 29 Dec: Day 6 369 impressions/8 reactions/3 comments — LECTURER Pipeloluwa Olayiwola commented "where did you get the data to test with" (~22h before check), already liked + replied to (synthetic benchmark explained) before this run; no further reply sent. Day 1 473/11/3, no new comments. Engagement: liked + specific comments on 3 posts (Daniel Borcherding, Antonio Di Buono, Ashish Kumar).
