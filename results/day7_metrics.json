@@ -1,0 +1,16 @@
+{
+  "demo_acts": 3,
+  "telemetry_rows": 361,
+  "nominal_readout_hrc": 45.05,
+  "reference_hrc_synthetic": 45,
+  "slip_injected_um": 1.0,
+  "slip_detection_rate_day4": 1.0,
+  "u_repeatability_hrc": 0.1129,
+  "u_nominal_bias_hrc": 0.0017,
+  "u_calibration_block_hrc": 0.1732,
+  "u_cone_after_cal_hrc": 0.0039,
+  "u_combined_standard_hrc": 0.2068,
+  "U_expanded_k2_hrc": 0.4136,
+  "iso_bias_limit_hrc": 1.5,
+  "U_fraction_of_iso_bias_limit_pct": 27.6
+}

@@ -250,3 +250,27 @@ LinkedIn episodes + open repo; productisable — calibration/
 validation layer.
 Next: milestone screen recording + final formal lab report package
 (Day 7), Octave re-run first.
+
+## Day 7 update (29 Dec 2026) — milestone demo + final report package
+Limit found: evidence scattered across six daily reports/metrics files,
+no single submission-grade document, no watchable end-to-end demo;
+Octave debt from Days 4/6 still open. Change: `python/milestone_demo.py`
+renders an 18 s three-act demo from recorded telemetry (nominal cycle,
+HRC withheld until readout hold, 45.05 HRC; 1 um slip at t=10 s flagged
+INVALID; Day 6 validation sweep, calibration 0.79 -> 0.007 HRC),
+honestly labelled rendered-from-telemetry. `docs/final-report.md/.docx/
+.pdf` formal lab report synthesising Days 1-7. New measurable axis:
+GUM-style uncertainty budget from measured metrics — u: repeatability
+0.1129, nominal bias 0.0017, calibration-block certificate 0.1732
+(dominant), cone-after-cal 0.0039 HRC; combined 0.2068, U(k=2)=0.41 HRC
+= 27.6% of ISO +-1.5 bias limit. Lesson: the reference, not the sensor,
+limits defensible accuracy; budget excludes unmodelled physics (Day 6
+tail -1.49 HRC would dwarf U). Octave install attempted, still
+unavailable at report time — no Octave pass claimed Day 7, re-run debt
+carried to Day 8. Entrepreneurial: who would pay — QC/teaching lab
+needing defensible readings; outcome — uncertainty statement naming
+where accuracy spending belongs (better blocks, not new machine);
+smallest pilot — two blocks + sweep + budget on one tester; proof
+needed — real block data; channel — LinkedIn episodes + open repo;
+productisable — verification/uncertainty reporting layer.
+Next: Octave re-run first, guard-banded range flag, submission polish.
