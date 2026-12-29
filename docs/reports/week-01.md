@@ -274,3 +274,5 @@ smallest pilot — two blocks + sweep + budget on one tester; proof
 needed — real block data; channel — LinkedIn episodes + open repo;
 productisable — verification/uncertainty reporting layer.
 Next: Octave re-run first, guard-banded range flag, submission polish.
+
+Octave update (29 Dec evening): GNU Octave 8.4.0 install completed and ALL SIX test files re-run and PASSED — test_rockwell, test_operator, test_drift, test_faults, test_repeatability, test_validation (Day 4/6 .m code now Octave-executed; validation cone bias -0.803 @20 HRC, two-point cal max|bias| 0.031 in Octave run). Octave debt cleared.

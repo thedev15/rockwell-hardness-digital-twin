@@ -182,10 +182,10 @@ productisable layer.
 ## 9. Limitations and safety
 
 Synthetic benchmark only — no real reference blocks, no real tester, no
-MATLAB licence (MATLAB-compatible code executed in GNU Octave on Days
-1–3 and 5; Days 4, 6 and 7 Octave unavailable in the build environment,
-.m files lint-checked and identical maths executed in the Python mirror;
-Octave re-run remains an open verification step). Mismatch magnitudes are
+MATLAB licence (MATLAB-compatible code executed in GNU Octave 8.4; on 29 Dec 2026 all
+six test files (core, operator, drift, faults, repeatability,
+validation) were re-run in Octave and passed, clearing the verification
+debt from days when the package mirror was unreachable). Mismatch magnitudes are
 chosen scenarios, not measured. Nominal bias ≈ 0 is partly by
 construction (matched model). Fault detection weakens for sub-micrometre
 or late slips (74%/71%). No safety-critical use: this twin must not be
@@ -196,8 +196,7 @@ used to certify real material.
 The twin meets its stated acceptance criteria on the synthetic benchmark
 across the full HRC range, with quantified repeatability (std 0.113 HRC),
 fault gating (100% at 1 um slip), calibration defence (0.79 → 0.007 HRC)
-and expanded uncertainty 0.41 HRC. Next steps: re-run all tests in Octave
-when available; obtain real reference-block data (even a single block
+and expanded uncertainty 0.41 HRC. Next steps: obtain real reference-block data (even a single block
 exercise on a departmental tester) to replace synthetic truth; add a
 guard-banded range flag; model frame compliance and temperature;
 record the operator GUI live in MATLAB/Octave for the submission package.
