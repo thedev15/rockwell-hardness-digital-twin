@@ -21,3 +21,5 @@ Code and data are open: https://github.com/thedev15/rockwell-hardness-digital-tw
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
 First comment: Day 8 commit + data links (filled after push).
+
+Posted: https://www.linkedin.com/feed/update/urn:li:share:7544114496202522624/ (proof image attached, first comment with commit 38d79fb/data links; lecturer named, not tagged). Checks 30 Dec before posting: Day 7 128 impressions/7 reactions/2 own comments; Day 6 443/9/3 — lecturer comment "Is your data real or synthetic?" already replied to publicly (synthetic, generated in Octave), no new reply; Day 1 479/11/3 — lecturer comment already replied to previously. No new unanswered genuine comments. Engagement: liked + specific comments on 3 posts (Radoslav Stefanik SCADA digital twin; Corey Phung niobium phosphide interconnects; Ahmed Mokhtar XRF spectral overlaps).
