@@ -1,0 +1,32 @@
+# Week 2 Lab Notebook — Rockwell Hardness Tester Digital Twin (EQ-004)
+30 Dec 2026 – · Precious Adebayo Akinloye (CSE/2023/016) · EEE 301/351
+
+## Day 8 update (30 Dec 2026) — guard-banded range decision
+Limit found: Day 6 binary 20–70 HRC flag is a coin flip at the edge;
+Day 7 budget (u = 0.2068 HRC, systematic certificate term 0.1733
+dominant over repeatability 0.1129) makes simple acceptance
+false-accept ~32% of true-19.9 HRC specimens. Best practice checked:
+ILAC-G8 / JCGM 106 guarded acceptance, ISO/IEC 17025 documented
+decision rules. Change: three-zone decision in
+`src/validate_reading.m` (CONFIRMED_IN / BORDERLINE_RETEST /
+CONFIRMED_OUT), guard w = 1.645·u, borderline -> mean-of-5 retest
+with u² = u_sys² + σ_rep²/n. Evidence: 920,000 sessions
+(40,000 × 23 levels, 0.22 s, `results/guardband_trials.csv`):
+false accept 19.9 HRC 31.99% -> 2.30%, 70.1 HRC 31.45% -> 2.26%;
+true 20.0 simple in-rate 50.11%, guarded confirmed-in 7.08% with
+86.02% honestly borderline; 45 HRC retest 0.0%, confirmed-in 100%;
+guard width 0.340 -> 0.297 HRC averaging 1 -> 5 cycles (12.7%
+shrink; certificate floor 0.285 HRC — averaging cannot beat the
+reference block). All seven Octave test files PASSED (GNU Octave
+8.4). Proof `results/day8_guardband_proof.png`.
+Honest limits: producer-side cost real (true 20.5 confirms in 89.0%);
+sequential retest inflates false-accept vs single-shot analytic
+(~1.7% -> 2.30%); u_sys inherits Day 7 cert assumption; synthetic
+benchmark only.
+Entrepreneurial: who would pay — QC lab shipping against a hardness
+spec where borderline batches leak money both ways; outcome —
+documented guarded decision + retest path; smallest pilot — one spec
+limit + one certified block vs current binary call; proof needed —
+real block/specimen data; channel — LinkedIn episodes + open repo;
+productisable — decision-rule layer over the twin.
+Next: frame-compliance + temperature scenarios (Day 9).

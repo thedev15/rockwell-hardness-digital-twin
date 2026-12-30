@@ -224,3 +224,18 @@ metrics `results/day2_metrics.json` … `day7_metrics.json`. C. Proof:
 23–29 Dec 2026 (URLs in `docs/linkedin_day*.md`), first episode
 https://www.linkedin.com/feed/update/urn:li:share:7541471620679491584/ .
 E. Code: `src/*.m` (MATLAB-compatible), `python/*.py` (mirror).
+
+
+## Addendum — Day 8 (30 Dec 2026): guard-banded range decision
+The binary 20–70 HRC range flag of Section 7 is superseded by an
+ILAC-G8-style three-zone guarded decision (`src/validate_reading.m`):
+acceptance limits pulled inside the tolerance limits by guard band
+w = 1.645·u (u from the Section 6 uncertainty budget), borderline
+readings retested as a mean of 5 cycles. Over 920,000 synthetic
+sessions, false acceptance of a true-19.9 HRC specimen fell from
+32.0% (simple acceptance) to 2.3%; a true-20.0 specimen is honestly
+reported borderline in 86.0% of sessions instead of a coin-flip
+verdict. Averaging 1 -> 5 cycles shrinks w only 0.340 -> 0.297 HRC
+because the calibration-block certificate term is systematic.
+Full record: `docs/reports/day-2026-12-30.md`,
+`results/guardband_trials.csv`.
