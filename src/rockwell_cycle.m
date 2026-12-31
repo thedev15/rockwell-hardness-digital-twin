@@ -33,6 +33,28 @@ function out = rockwell_cycle(opts)
 %     fault_time_s  stuck freeze time / slip time   (default 6 / 10)
 %     residual_scale true residual depth scale (Day 6 cone error, def 1)
 %     tail_mm/tail_tau_s viscoelastic recovery tail after unload (def 0)
+%   Frame/temperature opts (Day 9, all default 0 / nominal):
+%     frame_compliance_mm_per_kgf elastic frame deflection per kgf;
+%                    apparent depth += C*load(t). NOT cancelled by the
+%                    preload datum/readout in the Day 3 estimator: the
+%                    0-2 s preload-ramp segment leaks into the residual
+%                    (+0.79 HRC at C = 0.1 um/kgf, Day 9). The extended
+%                    estimator absorbs it exactly via a datum-shape
+%                    basis; block calibration also absorbs it (constant
+%                    offset at fixed load).
+%     frame_hysteresis_frac fraction of the peak compliance swing
+%                    C*(major-preload) that does NOT recover on unload
+%                    (anvil seating / joint slip): extra apparent depth
+%                    ramping in over recovery, persisting at readout.
+%     thermal_mm_per_K frame/indenter-column expansion per kelvin
+%                    (steel alpha*L ~ 12e-6/K * 250 mm = 0.003 mm/K)
+%     temp_delta_K   temperature change over the cycle (K)
+%     temp_profile   'ramp' linear in t (absorbed by drift term) or
+%                    'exp' exponential approach, tau = temp_tau_s
+%                    (curved: leaks past a linear drift fit)
+%     correction_mode 'estimated_ext' uses estimate_drift 'full_ext'
+%                    (datum-shape + thermal bases, unknown amplitudes;
+%                    hysteresis remains unidentifiable, see Day 9)
 %     fault_size    slip step mm (default 0.001) or overload extra
 %                   kgf above nominal major (default 15, i.e. 165 kgf)
 %   Every cycle is screened by detect_faults.m: out.faults holds the
@@ -48,7 +70,10 @@ function out = rockwell_cycle(opts)
                'vibration_mm',0,'vibration_hz',2,'step_mm',0, ...
                'step_time_s',10,'elastic_mm',0.040,'creep_mm',0.002, ...
                'fault_type','none','fault_time_s',NaN,'fault_size',NaN, ...
-               'residual_scale',1,'tail_mm',0,'tail_tau_s',3);
+               'residual_scale',1,'tail_mm',0,'tail_tau_s',3, ...
+               'frame_compliance_mm_per_kgf',0,'frame_hysteresis_frac',0, ...
+               'thermal_mm_per_K',0,'temp_delta_K',0, ...
+               'temp_profile','ramp','temp_tau_s',6);
     f = fieldnames(opts);
     for i = 1:numel(f), o.(f{i}) = opts.(f{i}); end
 
@@ -119,8 +144,27 @@ function out = rockwell_cycle(opts)
     disturbance = o.vibration_mm * sin(2*pi*o.vibration_hz*t) + ...
                   o.step_mm * double(t >= o.step_time_s);
     tail = o.tail_mm * exp(-max(t-13,0)/o.tail_tau_s) .* double(t>=13);
-    depth_meas = depth_true + drift + disturbance + tail + ...
-                 o.noise_mm * randn(n,1);
+    % Day 9 frame + temperature apparent-depth terms.
+    frame = o.frame_compliance_mm_per_kgf * load;
+    hyst_shape = zeros(n,1);
+    mh = (t >= 13) & (t < 15);
+    hyst_shape(mh) = smoothstep((t(mh) - 13) / 2);
+    hyst_shape(t >= 15) = 1;
+    frame = frame + o.frame_hysteresis_frac * ...
+        o.frame_compliance_mm_per_kgf * (o.major_kgf - o.preload_kgf) ...
+        * hyst_shape;
+    if strcmp(o.temp_profile, 'exp')
+        temp_shape = 1 - exp(-t / o.temp_tau_s);
+        temp_shape = temp_shape / (1 - exp(-18 / o.temp_tau_s));
+    elseif strcmp(o.temp_profile, 'ramp')
+        temp_shape = t / 18;
+    else
+        error('rockwell_cycle:badTemp', ...
+              'unknown temp_profile %s', o.temp_profile);
+    end
+    thermal = o.thermal_mm_per_K * o.temp_delta_K * temp_shape;
+    depth_meas = depth_true + drift + disturbance + tail + frame + ...
+                 thermal + o.noise_mm * randn(n,1);
     if strcmp(o.fault_type,'slip')
         depth_meas = depth_meas + o.fault_size * double(t >= o.fault_time_s);
     elseif strcmp(o.fault_type,'stuck')
@@ -133,8 +177,12 @@ function out = rockwell_cycle(opts)
     % assumes the drift rate is already known exactly.
     drift_est = NaN; fit_rms = NaN;
     switch o.correction_mode
-        case 'estimated'
-            est = estimate_drift(t, depth_meas, 'full');
+        case {'estimated', 'estimated_ext'}
+            if strcmp(o.correction_mode, 'estimated_ext')
+                est = estimate_drift(t, depth_meas, 'full_ext');
+            else
+                est = estimate_drift(t, depth_meas, 'full');
+            end
             drift_est = est.drift_mm_per_s;  fit_rms = est.resid_rms_mm;
             depth_corr = depth_meas - drift_est * t;
             datum = mean(depth_corr(t>=3 & t<4));
@@ -165,6 +213,7 @@ function out = rockwell_cycle(opts)
 
     out = struct('t',t,'load_kgf',load,'state',state, ...
         'depth_true_mm',depth_true,'depth_meas_mm',depth_meas, ...
+        'frame_mm',frame,'thermal_mm',thermal, ...
         'depth_corr_mm',depth_corr,'datum_mm',datum, ...
         'drift_est_mm_per_s',drift_est,'fit_resid_rms_mm',fit_rms, ...
         'residual_depth_mm',h_residual,'residual_ref_mm',h_residual_ref, ...

@@ -62,9 +62,18 @@ Day 1 proof dashboard.
   Rockwell C relation. No real reference-block data is claimed.
 - Elastic recovery (0.040 mm), preload datum depth (0.020 mm) and dwell
   creep (0.002 mm) are fixed model parameters, not measured values.
-- Load/depth ramps use smoothstep profiles; frame compliance, indenter
-  geometry beyond the C-scale relation, temperature effects and material
-  strain-hardening are not yet modelled.
+- Load/depth ramps use smoothstep profiles; indenter geometry beyond
+  the C-scale relation and material strain-hardening are not yet
+  modelled. Frame compliance + temperature are modelled from Day 9:
+  pure compliance biases the Day 3 estimator (+0.79 HRC at
+  0.1 um/kgf, preload-ramp leak) and is absorbed exactly by the
+  extended estimator's datum-shape basis; frame hysteresis is
+  unidentifiable in a single cycle (cr = ce + hyst) and remains as a
+  constant offset only block calibration can absorb; an exponential
+  thermal transient (0.5 K, tau 6 s) leaks +0.48 HRC past the linear
+  drift fit and is removed by the extended thermal basis, at a sigma
+  cost 0.114 -> 0.160 HRC. Compliance/thermal magnitudes are labelled
+  assumptions, not measured machine values.
 - Every cycle is screened for faults (Day 4): overload vs ±1% force
   tolerance, stuck sensor, slip by residual-pattern matched filter.
   Flagged cycles are invalid and the reading withheld. Weak corners:

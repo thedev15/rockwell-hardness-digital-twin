@@ -20,6 +20,17 @@ function est = estimate_drift(t, depth_meas, mode)
 %
 %   est = estimate_drift(t, depth_meas, mode) with mode:
 %     'full'    joint full-cycle fit (default, Day 3 method)
+%     'full_ext' Day 9 extended fit: 'full' plus two extra basis shapes
+%               with unknown amplitudes -- the preload datum profile
+%               shape (absorbs elastic frame compliance exactly:
+%               C*load(t) = 10C*datum_shape + 140C*elastic_shape) and
+%               exponential thermal expansion (1-exp(-t/6s), frame /
+%               indenter column warming). Frame hysteresis gets NO
+%               basis: its shape satisfies cr = ce + hyst exactly, so
+%               it is unidentifiable from residual + elastic in a
+%               single cycle (Day 9); only block calibration or a
+%               load-variation experiment can see it. Cost of the two
+%               extra bases: HRC sigma 0.114 -> 0.160 at 0.3 um noise.
 %     'preload' naive slope of the 2-4 s preload hold only. Kept for
 %               comparison: with sigma = 3e-4 mm noise its slope std is
 %               ~8e-5 mm/s, larger than the nominal drift itself, so it
@@ -35,18 +46,30 @@ function est = estimate_drift(t, depth_meas, mode)
     est = struct('mode', mode, 'drift_mm_per_s', NaN, ...
         'residual_depth_mm', NaN, 'hrc', NaN, 'offset_mm', NaN, ...
         'elastic_mm', NaN, 'creep_mm', NaN, ...
+        'thermal_mm', NaN, 'datum_shape_mm', NaN, ...
         'fit_mm', [], 'resid_rms_mm', NaN);
 
     switch mode
-        case 'full'
+        case {'full', 'full_ext'}
             [base, cr, ce, cc] = cycle_shape(t);
             A = [cr, ce, cc, t, ones(size(t))];
+            if strcmp(mode, 'full_ext')
+                % Day 9 bases: datum profile shape (frame compliance)
+                % + thermal transient. No hysteresis basis: cr = ce +
+                % hyst exactly, so it cannot be identified here.
+                thermal = 1 - exp(-t / 6);
+                A = [A, base / 0.020, thermal]; %#ok<AGROW>
+            end
             x = A \ (depth_meas - base);
             est.residual_depth_mm = x(1);
             est.elastic_mm        = x(2);
             est.creep_mm          = x(3);
             est.drift_mm_per_s    = x(4);
             est.offset_mm         = x(5);
+            if strcmp(mode, 'full_ext')
+                est.datum_shape_mm = x(6);
+                est.thermal_mm = x(7);
+            end
             est.fit_mm            = base + A * x;
             est.resid_rms_mm      = sqrt(mean((depth_meas - est.fit_mm).^2));
         case 'preload'

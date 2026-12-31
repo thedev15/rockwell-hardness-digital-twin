@@ -30,3 +30,35 @@ limit + one certified block vs current binary call; proof needed —
 real block/specimen data; channel — LinkedIn episodes + open repo;
 productisable — decision-rule layer over the twin.
 Next: frame-compliance + temperature scenarios (Day 9).
+
+## Day 9 update (31 Dec 2026) — frame compliance + temperature
+Limit found: machine itself unmodelled (frame compliance, thermal
+expansion — named since Week 1). First hypothesis failed its own
+test: pure compliance does NOT cancel in the Day 3 joint fit
+(+0.79 HRC at C = 0.1 um/kgf; 0-2 s preload-ramp leak), despite
+datum/readout both at preload. Change: compliance/hysteresis/thermal
+terms in `src/rockwell_cycle.m`; extended estimator `full_ext`
+(datum-shape basis absorbs compliance exactly, thermal basis
+1-exp(-t/6s)); hysteresis proven unidentifiable in one cycle
+(cr = ce + hyst exactly). Evidence: 4,000 cycles x 12 scenarios x 2
+estimators (`results/frame_thermal_trials.csv`): compliance bias
++0.15/+0.40/+0.79 -> ~0.00; thermal transient 0.5 K tau 6 +0.48 ->
+-0.00, 1 K +0.97 -> -0.00, tau mismatch 3/12 s -> +0.11/-0.04;
+linear ramp absorbed by both; combined RMSE 0.72 -> 0.24 HRC.
+Sigma cost 0.114 -> 0.160 HRC (+41%): extended only wins when the
+terms are present. Hysteresis remainder analytic -0.175 HRC (5%);
+Day 3 at 10% hysteresis shows +0.05 by accidental cancellation —
+dangerous near-zero. All eight Octave test files PASSED. Proof
+`results/day9_frame_thermal_proof.png`.
+Honest limits: compliance/hysteresis/thermal magnitudes are labelled
+assumptions, not measured; tau mismatch leaves +0.11 HRC; hysteresis
+needs block calibration or load variation; synthetic benchmark only.
+Entrepreneurial: who would pay — QC lab without climate control whose
+readings drift morning vs afternoon (cycle-varying thermal bias is
+the one calibration cannot absorb); outcome — thermal-aware twin +
+temperature logging; smallest pilot — one week of frame-temperature
+logging beside readings; proof needed — real tester data; channel —
+LinkedIn episodes + open repo; productisable — estimator upgrade +
+environmental logging layer.
+Next: submission-package polish, final report update with Days 8-9
+and thermal uncertainty term (Day 10).
