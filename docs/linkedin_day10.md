@@ -19,3 +19,5 @@ Code and data are open: https://github.com/thedev15/rockwell-hardness-digital-tw
 #DigitalTwin #MaterialsScience #Instrumentation #Semiconductor #EEE301 #ElectricalAndElectronicEngineering
 
 First comment: Day 10 commit + data links (filled after push).
+
+Posted: https://www.linkedin.com/posts/precious-ayomide-46b9b5436_digitaltwin-materialsscience-instrumentation-share-7544840064787202048-J4Hv/ (proof image attached, first comment with commit 447f997/data links; lecturer named, not tagged). Checks 1 Jan before posting: Day 9 102 impressions/3 reactions, Day 8 85/1, Day 7 139/7 — own comments only, no new genuine comments, no new lecturer comment. Engagement: liked + specific comments on 3 posts (Precious Owolabi, Samuel Angre, Ebuka Charles).
