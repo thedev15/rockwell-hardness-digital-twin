@@ -5,7 +5,7 @@ Engineering, Obafemi Awolowo University
 **Course:** EEE 301/351 (Materials characterisation, equipment team EQ-004)
 **Lecturer:** Pipeloluwa Olayiwola, University Lecturer, OAU (PhD Electronic
 Materials and Devices; microelectronics/VLSI/nanoelectronics)
-**Date:** 29 December 2026 (Day 7 milestone package; daily reports 23–29 Dec)
+**Date:** 1 January 2027 (Day 10 submission-package update; daily reports 23 Dec 2026–1 Jan 2027)
 **Code and data:** https://github.com/thedev15/rockwell-hardness-digital-twin
 
 ## Abstract (quantitative)
@@ -31,8 +31,18 @@ viscoelastic recovery tail biases −1.49 HRC at every level; two-point
 bracketing calibration (25/65 HRC blocks) cuts worst bias 0.79 → 0.007
 HRC. Combined standard uncertainty 0.21 HRC, expanded U(k=2) = 0.41 HRC
 (28% of the ISO bias limit), dominated by calibration-block certificate
-uncertainty. All reference data are synthetic; no real MATLAB licence or
-real reference blocks were used.
+uncertainty. Days 8–10 added: an ILAC-G8 guard-banded range decision
+(false acceptance at true 19.9 HRC 32.0% -> 2.3% over 920,000 sessions);
+frame-compliance and temperature modelling (compliance bias +0.79 HRC at
+0.1 um/kgf and thermal-transient bias +0.48 HRC at 0.5 K, both removed by
+an extended estimator at a +41% sigma cost; frame hysteresis proven
+unidentifiable in one cycle); and adaptive F-test estimator selection
+that keeps nominal RMSE at 0.118 HRC (vs 0.162 always-extended) while
+cutting thermal bias to +0.015 HRC, beating both fixed estimators on a
+mixed population (RMSE 0.169 vs 0.398 / 0.175). Conditional expanded
+uncertainty U(k=2) = 0.42 HRC nominal, 0.52 HRC with a 0.5 K thermal
+transient present. All reference data are synthetic; no real MATLAB
+licence or real reference blocks were used.
 
 ## 1. Introduction
 
@@ -93,22 +103,31 @@ withheld;
 bias with limits and pass rates;
 (6) validation `src/validation_sweep.m`, `src/validate_reading.m` — full
 20–70 HRC sweep, range flags outside 20–70, optional two-point
-calibration. A Python mirror (`python/`) reproduces the identical maths
+calibration, and (Day 8) a three-zone guard-banded decision;
+(7) machine physics (Day 9) — frame compliance, hysteresis and thermal
+expansion in the cycle model, extended estimator with datum-shape and
+thermal bases; (8) adaptive selection (Day 10) — nested-model F-test
+(alpha = 0.01) chooses Day 3 vs extended per cycle, exposed as the
+operator GUI estimator toggle (Auto / Day 3 / Extended). A Python mirror (`python/`) reproduces the identical maths
 for vectorised Monte Carlo (up to 110,000 cycles in ~1.4 s) and proof
 plots. Boundaries: specimen behaviour is a synthetic benchmark (chosen
-residual depth per reference hardness); frame compliance, indenter wear
-geometry, temperature and real material variability are represented only
-as injected scenarios, not measured physics.
+residual depth per reference hardness); frame compliance, hysteresis,
+temperature, indenter wear geometry and real material variability are
+represented only as injected scenarios with labelled magnitudes, not
+measured physics.
 
 ## 4. Experimental method and scenarios
 
 Acceptance criteria were stated before results each day (daily reports
-`docs/reports/day-2026-12-23.md` … `day-2026-12-29.md`). Stochastic
+`docs/reports/day-2026-12-23.md` … `day-2027-01-01.md`). Stochastic
 claims use multiple trials, never one run: 200 operator trials (Day 2);
 2,000 trials x 7 drift/disturbance scenarios x 5 correction methods
 (Day 3); 2,000 x 9 fault scenarios (Day 4); 10,000 cycles per population
 at 25/45/62 HRC plus a 10%-contaminated population (Day 5); 11 levels x
-5 scenarios x 2,000 = 110,000 cycles (Day 6). Scenarios: nominal;
+5 scenarios x 2,000 = 110,000 cycles (Day 6); 920,000 guard-band
+sessions (Day 8); 4,000 cycles x 12 frame/thermal scenarios x 2
+estimators (Day 9); 4,000 x 11 scenarios x 5 selection methods plus a
+weighted mixed population (Day 10). Scenarios: nominal;
 disturbance (unknown drift, vibration, thermal drift, elastic mismatch,
 step slip); fault (0.5/1/2 um slip at 10 s, 1 um slip at 14 s, stuck
 sensor at 6 s, overload 165 kgf); model mismatch the estimator does not
@@ -135,15 +154,24 @@ add 0.001 mm to h, i.e. −0.5 HRC bias (measured −0.47 HRC, Day 4).
 | 5 | Repeatability | Bias <= 0.001 HRC at 25/45/62; std 0.113 HRC @45; 5-group range mean 0.262, p95 0.429 vs limit 1.1; contaminated RMSE 6.51 → 0.113 valid-only |
 | 6 | Validation sweep | Slope 1.00001, max \|bias\| 0.003 nominal; cone +1%: −0.79 @20 → −0.30 @70; tail 4 um: −1.49 all levels; two-point cal: 0.79 → 0.007; out-of-range flags 100% @10/80 |
 | 7 | Milestone demo + uncertainty | 18 s three-act demo from recorded telemetry; U(k=2) = 0.41 HRC |
+| 8 | Guard-banded decision | False accept @19.9 HRC 32.0% -> 2.3%; true 20.0 borderline 86.0%; guard 0.340 -> 0.297 HRC (mean-of-5), certificate floor 0.285 |
+| 9 | Frame + temperature | Compliance +0.79 / thermal +0.48 HRC bias -> ~0.00 extended; hysteresis -0.175 analytic, unidentifiable; sigma 0.114 -> 0.160 |
+| 10 | Adaptive selection | F-test: nominal RMSE 0.118 (false-select 0.9%), thermal bias +0.015, mixed RMSE 0.169 beats both fixed (0.398/0.175); BIC/AIC failed criteria |
 
 Uncertainty budget (standard uncertainties, HRC): repeatability 0.1129
 (single cycle, Day 5); nominal bias 0.0017 (max |bias| 0.003, rectangular);
 calibration-block certificate 0.1732 (±0.3 HRC, rectangular — the dominant
 term); cone error after calibration 0.0039. Combined u = 0.207 HRC,
-U(k=2) = 0.41 HRC, 28% of the ISO ±1.5 HRC bias limit. Note the budget
-excludes unmodelled physics (e.g. the viscoelastic tail, −1.49 HRC if
-present and uncorrected): an uncertainty budget only covers the effects
-you have thought of.
+U(k=2) = 0.41 HRC, 28% of the ISO ±1.5 HRC bias limit. Refreshed Day 10
+with the thermal term and adaptive selection, the budget is conditional:
+U(k=2) = 0.42 HRC nominal adaptive (repeatability 0.118), 0.47 HRC if the
+extended estimator is forced always, and 0.52 HRC with a 0.5 K thermal
+transient present under adaptive selection (repeatability+residual
+0.196) — versus 1.05 HRC if that transient leaked past the Day 3
+estimator uncorrected. Note the budget excludes unmodelled physics
+(e.g. the viscoelastic tail, −1.49 HRC if present and uncorrected, and
+frame hysteresis −0.175 HRC at the Day 9 scenario): an uncertainty
+budget only covers the effects you have thought of.
 
 ## 7. Validation vs synthetic benchmark
 
@@ -158,8 +186,12 @@ for cone error. The estimator absorbs what it parameterises (elastic
 (viscoelastic tail). Calibration transfers block error: certificate
 errors +0.3/−0.3 HRC leave up to 0.38 HRC residual bias. Boundary
 specimens at exactly 20/70 HRC flag out-of-range ~50% under noise, so the
-flag means "outside applicable range", never "bad specimen"; a guard band
-is needed for pass/fail near edges.
+flag means "outside applicable range", never "bad specimen"; the Day 8
+guard band now handles pass/fail near edges (false accept 32.0% -> 2.3%).
+Frame/thermal validation (Days 9–10) is likewise structural: compliance
+is absorbed exactly by construction of the datum-shape basis, hysteresis
+is proven unidentifiable (cr = ce + hyst), and selection rates follow
+the F-test transition (0.9% nominal, 94% at 0.5 K, 100% at 1 K).
 
 ## 8. Discussion
 
@@ -177,7 +209,11 @@ customers or auditors; the smallest pilot is two certified blocks
 bracketing the working range, a sweep, calibration, and a re-sweep —
 demonstrated here in software; proof still needed is the same exercise on
 real hardware. Accuracy as a workflow, not only a purchase, is the
-productisable layer.
+productisable layer. Fourth, better physics is not free and must earn
+its parameters per cycle: always-extended pays +41% sigma for insurance,
+BIC selection is too conservative at n = 361, AIC too loose, and an
+F-test at alpha = 0.01 lands between them — model complexity is a
+decision with a measurable price, not a default.
 
 ## 9. Limitations and safety
 
@@ -188,18 +224,24 @@ validation) were re-run in Octave and passed, clearing the verification
 debt from days when the package mirror was unreachable). Mismatch magnitudes are
 chosen scenarios, not measured. Nominal bias ≈ 0 is partly by
 construction (matched model). Fault detection weakens for sub-micrometre
-or late slips (74%/71%). No safety-critical use: this twin must not be
-used to certify real material.
+or late slips (74%/71%). Compliance (0.02–0.10 um/kgf), hysteresis and
+thermal magnitudes are labelled assumptions; small thermal transients
+(0.05–0.25 K) sit in the selection transition where adaptive RMSE
+(0.13–0.25 HRC) cannot beat an oracle. No safety-critical use: this
+twin must not be used to certify real material.
 
 ## 10. Conclusions and recommendations
 
 The twin meets its stated acceptance criteria on the synthetic benchmark
 across the full HRC range, with quantified repeatability (std 0.113 HRC),
 fault gating (100% at 1 um slip), calibration defence (0.79 → 0.007 HRC)
-and expanded uncertainty 0.41 HRC. Next steps: obtain real reference-block data (even a single block
-exercise on a departmental tester) to replace synthetic truth; add a
-guard-banded range flag; model frame compliance and temperature;
-record the operator GUI live in MATLAB/Octave for the submission package.
+guard-banded decisions (false accept 2.3%), frame/thermal correction
+with adaptive selection (mixed-population RMSE 0.169 HRC) and
+conditional expanded uncertainty 0.42–0.52 HRC. Next steps: obtain real
+reference-block data (even a single block exercise on a departmental
+tester) to replace synthetic truth and measure frame compliance /
+thermal coefficient; record the operator GUI live in MATLAB/Octave for
+the submission package; submit when the lecturer opens the slot.
 
 ## Nomenclature
 
@@ -217,11 +259,11 @@ notebook in `docs/reports/`; telemetry and trial data in `results/`.
 ## Appendices
 
 A. Telemetry: `results/telemetry_core.csv` (361 rows). B. Trial data:
-`results/{operator,drift,fault,repeatability,validation}_trials.csv`,
-metrics `results/day2_metrics.json` … `day7_metrics.json`. C. Proof:
-`results/day1_proof_dashboard.png` … `day7_demo_proof.png`,
+`results/{operator,drift,fault,repeatability,validation,guardband,frame_thermal,adaptive}_trials.csv`,
+metrics `results/day2_metrics.json` … `day10_metrics.json`. C. Proof:
+`results/day1_proof_dashboard.png` … `day10_adaptive_proof.png`,
 `results/day7_milestone_demo.mp4/.gif`. D. Daily LinkedIn episodes
-23–29 Dec 2026 (URLs in `docs/linkedin_day*.md`), first episode
+23 Dec 2026–1 Jan 2027 (URLs in `docs/linkedin_day*.md`), first episode
 https://www.linkedin.com/feed/update/urn:li:share:7541471620679491584/ .
 E. Code: `src/*.m` (MATLAB-compatible), `python/*.py` (mirror).
 
@@ -239,3 +281,31 @@ verdict. Averaging 1 -> 5 cycles shrinks w only 0.340 -> 0.297 HRC
 because the calibration-block certificate term is systematic.
 Full record: `docs/reports/day-2026-12-30.md`,
 `results/guardband_trials.csv`.
+
+## Addendum — Day 9 (31 Dec 2026): frame compliance + temperature
+The machine itself was modelled: elastic frame compliance C*load(t),
+hysteresis (fraction of the compliance swing not recovered), and thermal
+expansion (ramp absorbed by drift; exponential transient curved). First
+hypothesis failed its own test: pure compliance does not cancel in the
+Day 3 joint fit (+0.79 HRC at C = 0.1 um/kgf; preload-ramp leak). The
+extended estimator (datum-shape + thermal bases) removes compliance and
+thermal bias to ~0.00 over 4,000 cycles/scenario (combined RMSE
+0.72 -> 0.24 HRC) at sigma cost 0.114 -> 0.160 HRC. Hysteresis is
+unidentifiable in one cycle (cr = ce + hyst exactly); its -0.175 HRC
+remainder at 5% needs block calibration. Full record:
+`docs/reports/day-2026-12-31.md`, `results/frame_thermal_trials.csv`.
+
+## Addendum — Day 10 (1 Jan 2027): adaptive estimator selection
+Fixed estimator choice was the remaining limit: always-extended pays
++41% sigma on nominal cycles; always-Day-3 leaks thermal bias. Nested
+model selection was compared honestly over 4,000 cycles x 11 scenarios:
+BIC failed (too conservative at n = 361; thermal RMSE 0.228, mixed
+0.183), AIC failed nominal precision (RMSE 0.136, 14.6% false-select),
+F-test alpha = 0.01 passed all pre-stated criteria (nominal RMSE 0.118,
+false-select 0.9%; thermal 0.5 K bias +0.015, RMSE 0.196; compliance
+0.10 bias ~0.00; combined RMSE 0.239; mixed population 0.169 vs fixed
+0.398/0.175). Shipped as `estimate_drift` mode 'auto',
+`correction_mode 'estimated_auto'`, and the operator GUI estimator
+toggle (Auto default). Conditional U(k=2): 0.42 HRC nominal, 0.52 HRC
+thermal-present. Full record: `docs/reports/day-2027-01-01.md`,
+`results/adaptive_trials.csv`.

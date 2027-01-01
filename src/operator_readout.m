@@ -56,6 +56,15 @@ function r = operator_readout(out, k)
         r.hrc = NaN;
     end
 
+    % Day 10: which estimator the adaptive selection chose (final only
+    % is meaningful; shown so the operator sees the twin's reasoning).
+    if isfield(out,'estimator_selected')
+        r.estimator_selected = out.estimator_selected;
+        r.estimator_f_stat = out.estimator_f_stat;
+    else
+        r.estimator_selected = 'full'; r.estimator_f_stat = NaN;
+    end
+
     % Equipment schematic geometry. Real depths are ~0.02-0.17 mm, far too
     % small to see, so the drawing exaggerates indenter travel; the scale
     % factor is returned so every visual can label it honestly.

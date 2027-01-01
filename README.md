@@ -97,6 +97,11 @@ Day 1 proof dashboard.
   unmodelled offset (−1.49 HRC tail) is invisible to repeatability
   — not physical accuracy. Calibration transfers certified-block
   error (up to 0.38 HRC residual for ±0.3 HRC block errors).
+- Adaptive selection (Day 10) sits in a transition for small thermal
+  transients (0.05–0.25 K): selection rate 2–27%, RMSE 0.13–0.25 HRC —
+  better than either fixed choice on a mixed population, worse than an
+  oracle that knew the machine state. BIC/AIC alternatives measured and
+  rejected on pre-stated criteria.
 - Developed/tested with GNU Octave + Python cross-check; the `.m` code is
   written to run unchanged in MATLAB. No real MATLAB licence was used.
 
@@ -130,3 +135,5 @@ report, reproducible method + raw data links.
 6. ✅ Synthetic-benchmark validation sweep (Day 6, 28 Dec 2026: `src/validation_sweep.m` + `src/validate_reading.m` range flags/two-point calibration, 110,000 cycles over 20–70 HRC, nominal slope 1.00001, cone +1% bias −0.79 HRC at 20 HRC cut to 0.007 by bracketing-block calibration, proof `results/day6_validation_proof.png`)
 7. ✅ Milestone demo + final formal lab report package (Day 7, 29 Dec 2026: `python/milestone_demo.py` 18 s three-act demo from recorded telemetry, `docs/final-report.md/.docx/.pdf`, uncertainty budget U(k=2)=0.41 HRC, proof `results/day7_demo_proof.png`)
 8. ✅ Guard-banded range decision (Day 8, 30 Dec 2026: ILAC-G8 three-zone CONFIRMED_IN/BORDERLINE_RETEST/CONFIRMED_OUT in `src/validate_reading.m`, false accept at true 19.9 HRC 32.0% -> 2.3% over 920,000 sessions, proof `results/day8_guardband_proof.png`)
+9. ✅ Frame compliance + temperature (Day 9, 31 Dec 2026: compliance/thermal bias +0.79/+0.48 HRC removed by extended estimator, hysteresis unidentifiable in one cycle, proof `results/day9_frame_thermal_proof.png`)
+10. ✅ Adaptive estimator selection + submission polish (Day 10, 1 Jan 2027: F-test alpha=0.01 chooses Day 3 vs extended per cycle — nominal RMSE 0.118 vs 0.162 always-extended, thermal bias +0.015, mixed-population RMSE 0.169 beats both fixed; GUI estimator toggle Auto/Day 3/Extended; final report folded Days 8–10, conditional U(k=2) 0.42 nominal / 0.52 thermal-present; proof `results/day10_adaptive_proof.png`)

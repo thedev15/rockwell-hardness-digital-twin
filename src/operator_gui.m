@@ -1,7 +1,8 @@
 function fig = operator_gui(mode)
 %OPERATOR_GUI Virtual operator panel for the Rockwell hardness twin.
 %   operator_gui() opens the operator GUI: controls for specimen hardness,
-%   preload, major load, sensor drift, sensor noise and seed; a RUN CYCLE
+%   preload, major load, sensor drift, sensor noise and seed, plus a
+%   Day 10 estimator toggle (Auto F-test / Day 3 / Extended); a RUN CYCLE
 %   button; live readouts (state, load, true/measured/corrected depth,
 %   datum, residual depth, HRC); an equipment schematic (frame, load
 %   train, diamond indenter, specimen, anvil) whose indenter travel is
@@ -18,7 +19,8 @@ function fig = operator_gui(mode)
 %   the true model values.
 
     defaults = struct('material_hrc',45,'preload_kgf',10,'major_kgf',150, ...
-                      'drift_mm_per_s',2e-5,'noise_mm',3e-4,'seed',42);
+                      'drift_mm_per_s',2e-5,'noise_mm',3e-4,'seed',42, ...
+                      'estimator_mode','auto');
     if nargin >= 1 && strcmp(mode,'headless')
         fig = defaults;
         return;
@@ -47,6 +49,12 @@ function fig = operator_gui(mode)
             'String',num2str(defaults.(fields{i})), ...
             'Position',[24 y 220 26],'FontSize',11);
     end
+    uicontrol('Style','text','String','Estimator (Day 10)', ...
+        'Position',[24 266 220 20],'HorizontalAlignment','left', ...
+        'BackgroundColor',bg,'ForegroundColor',fg,'FontSize',10);
+    est_popup = uicontrol('Style','popupmenu', ...
+        'String',{'Auto (F-test)','Day 3','Extended (Day 9)'}, ...
+        'Value',1,'Position',[24 240 220 26],'FontSize',11);
     uicontrol('Style','pushbutton','String','RUN CYCLE', ...
         'Position',[24 196 220 44],'FontSize',13,'FontWeight','bold', ...
         'BackgroundColor',accent,'Callback',@(~,~) run_cycle());
@@ -71,6 +79,8 @@ function fig = operator_gui(mode)
             v = str2double(get(edits.(fields{i}),'String'));
             if ~isnan(v), opts.(fields{i}) = v; end
         end
+        modes = {'estimated_auto','estimated','estimated_ext'};
+        opts.correction_mode = modes{get(est_popup,'Value')};
         out = rockwell_cycle(opts);
 
         plot(ax_tr, out.t, out.load_kgf, 'Color',accent,'LineWidth',2);
@@ -113,7 +123,9 @@ function s = readout_text(r, opts)
          sprintf('Depth sensor: %.4f mm', r.depth_meas_mm), ...
          sprintf('Depth corr. : %.4f mm', r.depth_corr_mm), ...
          sprintf('Datum       : %.4f mm', r.datum_mm), ...
-         res_line, hrc_line};
+         res_line, hrc_line, ...
+         sprintf('Estimator   : %s (F=%.1f)', ...
+                 r.estimator_selected, r.estimator_f_stat)};
 end
 
 function draw_equipment(ax, r)

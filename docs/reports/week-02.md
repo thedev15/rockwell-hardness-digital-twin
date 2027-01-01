@@ -62,3 +62,28 @@ LinkedIn episodes + open repo; productisable — estimator upgrade +
 environmental logging layer.
 Next: submission-package polish, final report update with Days 8-9
 and thermal uncertainty term (Day 10).
+
+## Day 10 update (1 Jan 2027) — adaptive estimator selection + polish
+Limit found: fixed estimator choice (Day 9 trade-off) forces guessing
+machine state; always-extended sigma +41%, always-Day-3 thermal bias
++0.48 HRC. Best practice: nested-model selection (F/AIC/BIC). Change:
+`estimate_drift` 'auto' (F-test alpha=0.01), `correction_mode
+'estimated_auto'`, GUI estimator toggle (Auto default), final report
+folded Days 8–10 with conditional uncertainty. Evidence: 4,000 cycles
+x 11 scenarios x 5 methods (`results/adaptive_trials.csv`): BIC failed
+criteria (thermal RMSE 0.228, mixed 0.183), AIC failed nominal (0.136,
+14.6% false-select), F-test passed all — nominal RMSE 0.118
+(false-select 0.9%), thermal bias +0.015/RMSE 0.196, compliance bias
+~0.00, combined 0.239, mixed 0.169 vs fixed 0.398/0.175. U(k=2)
+conditional: 0.42 nominal / 0.52 thermal-present (vs 1.05 uncorrected).
+Proof `results/day10_adaptive_proof.png`.
+Honest limits: 0.05–0.25 K transition RMSE 0.13–0.25 (no oracle);
+hysteresis unidentifiable; magnitudes assumed; synthetic benchmark.
+Entrepreneurial: who would pay — lab without climate control that
+cannot recalibrate per batch; outcome — per-cycle machine-vs-specimen
+decision with shown evidence (F); smallest pilot — one tester, one
+week, Auto vs fixed vs reference block; proof needed — real block
+data; channel — LinkedIn + open repo; productisable — adaptive
+estimator layer.
+Next: real reference-block session if possible; else GUI recording +
+submission polish (Day 11).

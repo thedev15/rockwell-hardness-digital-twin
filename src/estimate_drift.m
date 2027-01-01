@@ -31,6 +31,15 @@ function est = estimate_drift(t, depth_meas, mode)
 %               single cycle (Day 9); only block calibration or a
 %               load-variation experiment can see it. Cost of the two
 %               extra bases: HRC sigma 0.114 -> 0.160 at 0.3 um noise.
+%     'auto'    Day 10 adaptive selection: fit 'full' and 'full_ext',
+%               choose by nested-model F-test (alpha = 0.01, F crit
+%               4.66 for 2 extra params, n ~ 361). Extra physics must
+%               earn its parameters: nominal cycles keep Day 3 sigma
+%               (0.114 HRC, false-select 0.9%), thermal/compliance
+%               cycles get the extended fit (bias +0.48 -> +0.01 HRC
+%               at 0.5 K). BIC was tried first and failed: log(n)
+%               penalty too conservative (mixed-population RMSE worse
+%               than always-extended). Returns selected_mode, f_stat.
 %     'preload' naive slope of the 2-4 s preload hold only. Kept for
 %               comparison: with sigma = 3e-4 mm noise its slope std is
 %               ~8e-5 mm/s, larger than the nominal drift itself, so it
@@ -47,7 +56,28 @@ function est = estimate_drift(t, depth_meas, mode)
         'residual_depth_mm', NaN, 'hrc', NaN, 'offset_mm', NaN, ...
         'elastic_mm', NaN, 'creep_mm', NaN, ...
         'thermal_mm', NaN, 'datum_shape_mm', NaN, ...
+        'selected_mode', mode, 'f_stat', NaN, ...
         'fit_mm', [], 'resid_rms_mm', NaN);
+
+    if strcmp(mode, 'auto')
+        est_full = estimate_drift(t, depth_meas, 'full');
+        est_ext  = estimate_drift(t, depth_meas, 'full_ext');
+        n = numel(t);
+        rss_full = n * est_full.resid_rms_mm^2;
+        rss_ext  = n * est_ext.resid_rms_mm^2;
+        % Nested F-test: 2 extra parameters in the extended model.
+        f_stat = max(0, ((rss_full - rss_ext) / 2) / (rss_ext / (n - 7)));
+        if f_stat > 4.66   % F(2, n-7) 99th percentile, alpha = 0.01
+            est = est_ext;
+        else
+            est = est_full;
+        end
+        est.mode = 'auto';
+        est.selected_mode = est_full.mode;
+        if f_stat > 4.66, est.selected_mode = 'full_ext'; end
+        est.f_stat = f_stat;
+        return;
+    end
 
     switch mode
         case {'full', 'full_ext'}

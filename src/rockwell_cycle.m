@@ -52,7 +52,11 @@ function out = rockwell_cycle(opts)
 %     temp_profile   'ramp' linear in t (absorbed by drift term) or
 %                    'exp' exponential approach, tau = temp_tau_s
 %                    (curved: leaks past a linear drift fit)
-%     correction_mode 'estimated_ext' uses estimate_drift 'full_ext'
+%     correction_mode 'estimated_auto' (Day 10, GUI default) uses
+%                    estimate_drift 'auto': F-test chooses Day 3 vs
+%                    extended per cycle; out.estimator_selected and
+%                    out.estimator_f_stat record the choice.
+%                    'estimated_ext' uses estimate_drift 'full_ext'
 %                    (datum-shape + thermal bases, unknown amplitudes;
 %                    hysteresis remains unidentifiable, see Day 9)
 %     fault_size    slip step mm (default 0.001) or overload extra
@@ -176,13 +180,18 @@ function out = rockwell_cycle(opts)
     % jointly from the signal; 'calibrated' is the Day 1/2 method that
     % assumes the drift rate is already known exactly.
     drift_est = NaN; fit_rms = NaN;
+    estimator_selected = o.correction_mode; estimator_f_stat = NaN;
     switch o.correction_mode
-        case {'estimated', 'estimated_ext'}
+        case {'estimated', 'estimated_ext', 'estimated_auto'}
             if strcmp(o.correction_mode, 'estimated_ext')
                 est = estimate_drift(t, depth_meas, 'full_ext');
+            elseif strcmp(o.correction_mode, 'estimated_auto')
+                est = estimate_drift(t, depth_meas, 'auto');
             else
                 est = estimate_drift(t, depth_meas, 'full');
             end
+            estimator_selected = est.selected_mode;
+            estimator_f_stat = est.f_stat;
             drift_est = est.drift_mm_per_s;  fit_rms = est.resid_rms_mm;
             depth_corr = depth_meas - drift_est * t;
             datum = mean(depth_corr(t>=3 & t<4));
@@ -216,6 +225,8 @@ function out = rockwell_cycle(opts)
         'frame_mm',frame,'thermal_mm',thermal, ...
         'depth_corr_mm',depth_corr,'datum_mm',datum, ...
         'drift_est_mm_per_s',drift_est,'fit_resid_rms_mm',fit_rms, ...
+        'estimator_selected',estimator_selected, ...
+        'estimator_f_stat',estimator_f_stat, ...
         'residual_depth_mm',h_residual,'residual_ref_mm',h_residual_ref, ...
         'faults',faults,'valid',faults.valid, ...
         'hrc',hrc,'opts',o);
